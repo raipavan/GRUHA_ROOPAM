@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#402220" />
+  <!-- Roof + key body silhouette inspired by the Griha Roopam logo -->
+  <path
+    d="M4 40 L12 32 L12 24 L17 24 L17 27 L23 21 L35 33 L58 33 L60 35.5 L58 38 L55 38 L53 40 L50 40 L48 38 L46 38 L44 40 L41 40 L39 38 L37 38 L35 40 L32 40 L23 31 L14 40 Z"
+    fill="#CD924A"
+  />
+  <!-- Four-pane window -->
+  <rect x="19.5" y="32.5" width="3" height="3" fill="#CD924A" />
+  <rect x="23.5" y="32.5" width="3" height="3" fill="#CD924A" />
+  <rect x="19.5" y="36.5" width="3" height="3" fill="#CD924A" />
+  <rect x="23.5" y="36.5" width="3" height="3" fill="#CD924A" />
+</svg>

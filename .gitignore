@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+.strapi/
+*.tsbuildinfo
+.turbo/
+
+# Environment & local DB
+.env
+.env.local
+.env.*.local
+cms/.tmp/
+
+# Unrelated / scratch files
+flow-mcp-main/
+u1.json
+unsplash-villa.html
+.DS_Store
+Thumbs.db
+
+# Oversized generated/raw hero media artifacts (runtime uses web/public/hero/stills/ + hero-poster.jpg)
+web/hero-source/.build/
+web/hero-source/master.mp4
+web/hero-source/construction/
+web/public/hero/frames/
+web/public/hero/hero-build.mp4
+web/public/hero/hero-build.webm
