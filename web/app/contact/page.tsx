@@ -3,8 +3,6 @@ import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/contact/ContactForm";
 import { getSiteSettings } from "@/lib/strapi";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Contact",
   description:

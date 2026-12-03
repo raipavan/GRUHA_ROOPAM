@@ -4,8 +4,6 @@ import ProjectsGrid from "@/components/projects/ProjectsGrid";
 import CTASection from "@/components/sections/CTASection";
 import { getProjects, getSiteSettings } from "@/lib/strapi";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Projects",
   description:

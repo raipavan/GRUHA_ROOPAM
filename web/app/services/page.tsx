@@ -5,8 +5,6 @@ import CTA from "@/components/sections/CTASection";
 import ProcessSection from "@/components/sections/ProcessSection";
 import { getProcess, getServices, getSiteSettings } from "@/lib/strapi";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Services",
   description:

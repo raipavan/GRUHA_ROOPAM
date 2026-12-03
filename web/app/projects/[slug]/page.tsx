@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import ProjectGallery from "@/components/projects/ProjectGallery";
 import { getProject, getProjects } from "@/lib/strapi";
 
-export const revalidate = 60;
-
 export async function generateStaticParams() {
   const projects = await getProjects();
   return projects.map((project) => ({ slug: project.slug }));

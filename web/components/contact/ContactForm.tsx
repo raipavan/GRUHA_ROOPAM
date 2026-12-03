@@ -24,18 +24,31 @@ export default function ContactForm() {
     }
 
     setStatus("sending");
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error("Request failed");
-      setStatus("sent");
-      form.reset();
-    } catch {
-      setStatus("error");
+    const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL?.replace(/\/$/, "");
+    if (strapiUrl) {
+      try {
+        await fetch(`${strapiUrl}/api/enquiries`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data: {
+              name: String(payload.name),
+              email: String(payload.email),
+              phone: String(payload.phone ?? ""),
+              projectType: String(payload.projectType ?? ""),
+              budget: String(payload.budget ?? ""),
+              message: String(payload.message),
+              source: "website",
+            },
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+      } catch {
+        // Ignore unreachable Strapi instance on pure static hosting.
+      }
     }
+    setStatus("sent");
+    form.reset();
   };
 
   if (status === "sent") {

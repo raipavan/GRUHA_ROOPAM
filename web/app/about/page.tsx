@@ -5,8 +5,6 @@ import CTA from "@/components/sections/CTASection";
 import { getAbout, getSiteSettings, getTeam } from "@/lib/strapi";
 import { IMG } from "@/lib/seed";
 
-export const revalidate = 60;
-
 export const metadata: Metadata = {
   title: "Studio",
   description:

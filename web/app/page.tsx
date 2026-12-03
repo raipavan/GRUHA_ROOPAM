@@ -17,8 +17,6 @@ import {
   getTestimonials,
 } from "@/lib/strapi";
 
-export const revalidate = 60;
-
 export default async function HomePage() {
   const [home, featured, projects, services, process, testimonials, settings] = await Promise.all([
     getHomepage(),
