@@ -9,7 +9,7 @@
   --color-chocolate: #402220;
   --color-chocolate-deep: #2C1614;
   --color-gold: #CD924A;
-  --color-gold-deep: #9E6B2C;
+  --color-gold-deep: #8A5A1F;
   --color-gold-bright: #DFAD6B;
   --color-ivory: #F5EFE6;
   --color-ivory-soft: #EDE4D6;
@@ -25,8 +25,9 @@
   html {
     background-color: var(--color-ivory);
     color: var(--color-chocolate);
-    -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
   }
 
   body {
@@ -45,6 +46,11 @@
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   button, a {
@@ -110,7 +116,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 60;
-    opacity: 0.022;
+    opacity: 0.012;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
@@ -246,6 +252,21 @@ html.lenis, html.lenis body {
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none; }
+}
+
+/* Poster settle: a barely-there push-in while the video warms up. */
+@keyframes hero-breathe {
+  from { transform: scale(1.04); }
+  to { transform: scale(1); }
+}
+.animate-hero-breathe {
+  animation: hero-breathe 6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Soft gold sweep for primary dark buttons. */
+@keyframes sheen {
+  from { transform: translateX(-140%) skewX(-18deg); }
+  to { transform: translateX(240%) skewX(-18deg); }
 }
 
 /* Intro/outro fades for cinematic overlays */

@@ -21,10 +21,11 @@ unsplash-villa.html
 .DS_Store
 Thumbs.db
 
-# Oversized generated/raw hero media artifacts (runtime uses web/public/hero/stills/ + hero-poster.jpg)
+# Oversized generated/raw hero media artifacts.
+# The encoded web videos are tracked so a git-based deploy includes them; the
+# 73 MB master and raw stills are not.
 web/hero-source/.build/
 web/hero-source/master.mp4
 web/hero-source/construction/
 web/public/hero/frames/
-web/public/hero/hero-build.mp4
 web/public/hero/hero-build.webm

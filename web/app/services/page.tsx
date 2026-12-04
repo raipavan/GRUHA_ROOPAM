@@ -3,35 +3,43 @@ import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import CTA from "@/components/sections/CTASection";
 import ProcessSection from "@/components/sections/ProcessSection";
-import { getProcess, getServices, getSiteSettings } from "@/lib/strapi";
+import { luxSrcSetFromUrl } from "@/lib/luxImages";
+import { getHomepage, getProcess, getServices, getServicesPage, getSiteSettings } from "@/lib/strapi";
 
-export const metadata: Metadata = {
-  title: "Services",
-  description:
-    "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getServicesPage();
+  const title = page.seo?.metaTitle || "Services";
+  const description =
+    page.seo?.metaDescription ||
+    "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.";
+  const ogImage = page.seo?.ogImage;
+  return {
+    title,
+    description,
+    ...(ogImage ? { openGraph: { title, description, images: [{ url: ogImage }] } } : {}),
+  };
+}
 
 export default async function ServicesPage() {
-  const [services, process, settings] = await Promise.all([
+  const [page, services, process, settings, home] = await Promise.all([
+    getServicesPage(),
     getServices(),
     getProcess(),
     getSiteSettings(),
+    getHomepage(),
   ]);
 
   return (
     <>
-      <PageHeader
-        eyebrow="What we do"
-        title="One team, from first sketch to last switch plate."
-        intro="Most projects fail in the gaps between architect, contractor and interior designer. We removed the gaps by keeping all three under one roof."
-      />
+      <PageHeader eyebrow={page.eyebrow} title={page.title} intro={page.intro} />
 
       <section className="bg-ivory py-16 md:py-24">
         <div className="container-x space-y-20 md:space-y-28">
           {services.map((service, index) => (
             <div
               key={service.slug}
-              className={`grid items-center gap-10 md:grid-cols-12 ${
+              id={service.slug}
+              className={`grid scroll-mt-28 items-center gap-10 md:grid-cols-12 ${
                 index % 2 === 1 ? "md:[&>*:first-child]:order-2" : ""
               }`}
             >
@@ -39,6 +47,8 @@ export default async function ServicesPage() {
                 <div className="relative overflow-hidden bg-sand/40">
                   <img
                     src={service.image}
+                    srcSet={luxSrcSetFromUrl(service.image ?? "")}
+                    sizes="(min-width: 768px) 46vw, 92vw"
                     alt={service.title}
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover"
@@ -71,20 +81,20 @@ export default async function ServicesPage() {
         </div>
       </section>
 
-      <ProcessSection steps={process} />
+      <ProcessSection heading={home.processHeading} steps={process} />
 
       <section className="border-t border-line bg-ivory py-16">
         <div className="container-x flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <p className="max-w-xl font-display text-3xl leading-tight text-chocolate">
-            Not sure which service you need? Start with a conversation.
+            {page.bandTitle}
           </p>
-          <Link href="/contact" className="btn-solid">
-            Talk to the studio
+          <Link href={page.bandButtonHref || "/contact"} className="btn-solid">
+            {page.bandButtonLabel}
           </Link>
         </div>
       </section>
 
-      <CTA settings={settings} />
+      <CTA settings={settings} heading={home.ctaHeading} image={home.ctaImage} />
     </>
   );
 }

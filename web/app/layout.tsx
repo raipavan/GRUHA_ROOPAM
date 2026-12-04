@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Manrope } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
+import ScrollProgress from "@/components/ScrollProgress";
 import SmoothScroll from "@/components/SmoothScroll";
 import { getSiteSettings } from "@/lib/strapi";
 import "./globals.css";
@@ -22,37 +23,42 @@ const manrope = Manrope({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Griha Roopam — Design, Build, Belong",
-    template: "%s — Griha Roopam",
-  },
-  description:
-    "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
-  keywords: [
-    "construction company Hyderabad",
-    "interior design Hyderabad",
-    "design and build",
-    "turnkey interiors",
-    "architects Hyderabad",
-  ],
-  openGraph: {
-    title: "Griha Roopam — Design, Build, Belong",
-    description:
-      "Architecture, construction and interiors under one roof. Homes built with intent in Hyderabad.",
-    url: siteUrl,
-    siteName: "Griha Roopam",
-    type: "website",
-    images: [{ url: "/images/villa-dusk.jpg", width: 1800, height: 1200, alt: "Griha Roopam residence" }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Griha Roopam — Design, Build, Belong",
-    description: "Architecture, construction and interiors under one roof.",
-    images: ["/images/villa-dusk.jpg"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  const title = settings.seo?.metaTitle || `${settings.brandName} — ${settings.tagline}`;
+  const description = settings.seo?.metaDescription || settings.footerNote;
+  const ogImage = settings.seo?.ogImage || "/images/villa-dusk.jpg";
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: title,
+      template: `%s — ${settings.brandName}`,
+    },
+    description,
+    keywords: [
+      "construction company Hyderabad",
+      "interior design Hyderabad",
+      "design and build",
+      "turnkey interiors",
+      "architects Hyderabad",
+    ],
+    openGraph: {
+      title,
+      description,
+      url: siteUrl,
+      siteName: settings.brandName,
+      type: "website",
+      images: [{ url: ogImage, width: 1800, height: 1200, alt: settings.brandName }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#402220",
@@ -66,7 +72,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
       <body className="grain bg-ivory text-chocolate">
         <SmoothScroll />
-        <Nav brandName={settings.brandName} phone={settings.phone} />
+        <ScrollProgress />
+        <Nav
+          brandName={settings.brandName}
+          phone={settings.phone}
+          logo={settings.logo}
+          links={settings.navLinks}
+          ctaLabel={settings.navCtaLabel}
+          ctaHref={settings.navCtaHref}
+          city={settings.city}
+        />
         <main>{children}</main>
         <Footer settings={settings} />
       </body>

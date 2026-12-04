@@ -1,20 +1,6 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/lib/types";
 
-const explore = [
-  { href: "/projects", label: "Projects" },
-  { href: "/services", label: "Services" },
-  { href: "/about", label: "Studio" },
-  { href: "/contact", label: "Contact" },
-];
-
-const services = [
-  "Architecture & Design",
-  "Structural Construction",
-  "Interior Design",
-  "Turnkey Execution",
-];
-
 export default function Footer({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="relative border-t border-line-light bg-chocolate text-ivory">
@@ -22,7 +8,7 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex flex-col items-center leading-none">
-              <img src="/images/logo-mark-gold.png" alt="" aria-hidden="true" className="h-11 w-auto" />
+              <img src={settings.logo || "/images/logo-mark-gold.png"} alt="" aria-hidden="true" className="h-11 w-auto" />
               <span className="mt-1.5 text-xs font-semibold uppercase tracking-[0.36em] text-gold-bright">
                 {settings.brandName}
               </span>
@@ -41,11 +27,16 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           </div>
 
           <div className="md:col-span-2">
-            <p className="eyebrow-light">Explore</p>
+            <p className="eyebrow-light">{settings.footerHeadings.explore}</p>
             <ul className="mt-5 space-y-3 text-sm text-ivory/75">
-              {explore.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className="link-line hover:text-gold">
+              {settings.footerExploreLinks.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <Link
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noreferrer" : undefined}
+                    className="link-line hover:text-gold"
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -54,16 +45,16 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
           </div>
 
           <div className="md:col-span-2">
-            <p className="eyebrow-light">What we do</p>
+            <p className="eyebrow-light">{settings.footerHeadings.services}</p>
             <ul className="mt-5 space-y-3 text-sm text-ivory/75">
-              {services.map((item) => (
+              {settings.footerServices.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
 
           <div className="md:col-span-3">
-            <p className="eyebrow-light">Get in touch</p>
+            <p className="eyebrow-light">{settings.footerHeadings.contact}</p>
             <ul className="mt-5 space-y-4 text-sm text-ivory/75">
               <li>
                 <a href={`tel:${settings.phone.replace(/\s+/g, "")}`} className="hover:text-gold">

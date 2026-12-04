@@ -483,7 +483,7 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
 export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
   collectionName: 'about_pages';
   info: {
-    description: '';
+    description: 'Studio story, mission, values, team headings, and About page SEO.';
     displayName: 'About Page';
     pluralName: 'about-pages';
     singularName: 'about-page';
@@ -492,9 +492,12 @@ export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    badgeText: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    eyebrow: Schema.Attribute.String;
+    heroIntro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -502,14 +505,68 @@ export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
     > &
       Schema.Attribute.Private;
     mission: Schema.Attribute.Text;
+    missionEyebrow: Schema.Attribute.String;
     missionTitle: Schema.Attribute.String;
+    peopleHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+    primaryCtaHref: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'/contact'>;
+    primaryCtaLabel: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
+    secondaryCtaHref: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'/projects'>;
+    secondaryCtaLabel: Schema.Attribute.String;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
     story: Schema.Attribute.Text;
+    storyEyebrow: Schema.Attribute.String;
+    storyImage: Schema.Attribute.Media<'images'>;
     storyTitle: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     values: Schema.Attribute.Component<'shared.value', true>;
+    valuesHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+  };
+}
+
+export interface ApiContactPageContactPage extends Struct.SingleTypeSchema {
+  collectionName: 'contact_pages';
+  info: {
+    description: 'Contact page header, enquiry form headings, dropdown options, confirmation copy, and SEO.';
+    displayName: 'Contact Page';
+    pluralName: 'contact-pages';
+    singularName: 'contact-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    budgetOptions: Schema.Attribute.JSON;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    eyebrow: Schema.Attribute.String;
+    formEyebrow: Schema.Attribute.String;
+    formHeading: Schema.Attribute.String;
+    intro: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::contact-page.contact-page'
+    > &
+      Schema.Attribute.Private;
+    projectTypeOptions: Schema.Attribute.JSON;
+    publishedAt: Schema.Attribute.DateTime;
+    replyNote: Schema.Attribute.String;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    submitLabel: Schema.Attribute.String;
+    successBody: Schema.Attribute.Text;
+    successEyebrow: Schema.Attribute.String;
+    successResetLabel: Schema.Attribute.String;
+    successTitle: Schema.Attribute.String;
+    title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -553,7 +610,7 @@ export interface ApiEnquiryEnquiry extends Struct.CollectionTypeSchema {
 export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
   collectionName: 'homepages';
   info: {
-    description: '';
+    description: 'Hero copy, construction stages, trust strip, marquee, section headings, craft items, stats, and FAQs.';
     displayName: 'Homepage';
     pluralName: 'homepages';
     singularName: 'homepage';
@@ -562,17 +619,35 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    craftHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+    craftItems: Schema.Attribute.Component<'shared.numbered-item', true>;
+    craftTagline: Schema.Attribute.String;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    ctaHeading: Schema.Attribute.Component<'shared.section-heading', false>;
     ctaHref: Schema.Attribute.String & Schema.Attribute.DefaultTo<'/contact'>;
+    ctaImage: Schema.Attribute.Media<'images'>;
     ctaLabel: Schema.Attribute.String;
     eyebrow: Schema.Attribute.String;
+    faqHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+    faqs: Schema.Attribute.Component<'shared.faq', true>;
+    featuredHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     heroPoster: Schema.Attribute.Media<'images'>;
+    heroSecondaryCtaHref: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'/projects'>;
+    heroSecondaryCtaLabel: Schema.Attribute.String;
+    heroStages: Schema.Attribute.Component<'shared.hero-stage', true>;
     heroVideo: Schema.Attribute.Media<'videos'>;
     interiorsBody: Schema.Attribute.Text;
+    interiorsEyebrow: Schema.Attribute.String;
+    interiorsScrollHint: Schema.Attribute.String;
     interiorsTitle: Schema.Attribute.String;
     introBody: Schema.Attribute.Text;
+    introEyebrow: Schema.Attribute.String;
     introTitle: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -580,11 +655,23 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
       'api::homepage.homepage'
     > &
       Schema.Attribute.Private;
+    marqueeWords: Schema.Attribute.JSON;
+    processHeading: Schema.Attribute.Component<'shared.section-heading', false>;
     publishedAt: Schema.Attribute.DateTime;
     scrollHint: Schema.Attribute.String;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    servicesHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     stats: Schema.Attribute.Component<'shared.stat', true>;
     subtitle: Schema.Attribute.Text;
+    testimonialsHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     title: Schema.Attribute.String;
+    trustPoints: Schema.Attribute.Component<'shared.feature', true>;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -667,6 +754,43 @@ export interface ApiProjectProject extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiProjectsPageProjectsPage extends Struct.SingleTypeSchema {
+  collectionName: 'projects_pages';
+  info: {
+    description: 'Projects index header, filter labels, project detail labels, and SEO.';
+    displayName: 'Projects Page';
+    pluralName: 'projects-pages';
+    singularName: 'projects-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    detailBackLabel: Schema.Attribute.String;
+    detailBriefEyebrow: Schema.Attribute.String;
+    detailNextEyebrow: Schema.Attribute.String;
+    emptyMessage: Schema.Attribute.String;
+    eyebrow: Schema.Attribute.String;
+    filterAllLabel: Schema.Attribute.String;
+    intro: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::projects-page.projects-page'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiServiceService extends Struct.CollectionTypeSchema {
   collectionName: 'services';
   info: {
@@ -702,10 +826,46 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiServicesPageServicesPage extends Struct.SingleTypeSchema {
+  collectionName: 'services_pages';
+  info: {
+    description: 'Services page header, consultation band copy, and SEO.';
+    displayName: 'Services Page';
+    pluralName: 'services-pages';
+    singularName: 'services-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    bandButtonHref: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'/contact'>;
+    bandButtonLabel: Schema.Attribute.String;
+    bandTitle: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    eyebrow: Schema.Attribute.String;
+    intro: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::services-page.services-page'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
   collectionName: 'site_settings';
   info: {
-    description: '';
+    description: 'Global branding, navigation links, footer copy, contact details, 404 copy, and default SEO.';
     displayName: 'Site Setting';
     pluralName: 'site-settings';
     singularName: 'site-setting';
@@ -722,7 +882,11 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     email: Schema.Attribute.String;
+    footerExploreLinks: Schema.Attribute.Component<'shared.link', true>;
+    footerHeadings: Schema.Attribute.JSON;
     footerNote: Schema.Attribute.Text;
+    footerServices: Schema.Attribute.JSON;
+    hours: Schema.Attribute.String;
     instagram: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -730,9 +894,18 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
       'api::site-setting.site-setting'
     > &
       Schema.Attribute.Private;
+    logo: Schema.Attribute.Media<'images'>;
     mapEmbed: Schema.Attribute.Text;
+    navCtaHref: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'/contact'>;
+    navCtaLabel: Schema.Attribute.String;
+    navLinks: Schema.Attribute.Component<'shared.link', true>;
+    notFoundBody: Schema.Attribute.Text;
+    notFoundEyebrow: Schema.Attribute.String;
+    notFoundTitle: Schema.Attribute.String;
     phone: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
     tagline: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1344,11 +1517,14 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::about-page.about-page': ApiAboutPageAboutPage;
+      'api::contact-page.contact-page': ApiContactPageContactPage;
       'api::enquiry.enquiry': ApiEnquiryEnquiry;
       'api::homepage.homepage': ApiHomepageHomepage;
       'api::process-step.process-step': ApiProcessStepProcessStep;
       'api::project.project': ApiProjectProject;
+      'api::projects-page.projects-page': ApiProjectsPageProjectsPage;
       'api::service.service': ApiServiceService;
+      'api::services-page.services-page': ApiServicesPageServicesPage;
       'api::site-setting.site-setting': ApiSiteSettingSiteSetting;
       'api::team-member.team-member': ApiTeamMemberTeamMember;
       'api::testimonial.testimonial': ApiTestimonialTestimonial;

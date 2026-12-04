@@ -1,6 +1,5 @@
-const words = ["Design", "Build", "Interior", "Handover", "Belong"];
-
-export default function Marquee() {
+export default function Marquee({ words }: { words: string[] }) {
+  if (!words.length) return null;
   const row = [...words, ...words, ...words];
   return (
     <div className="overflow-hidden border-y border-line-light bg-chocolate py-4">

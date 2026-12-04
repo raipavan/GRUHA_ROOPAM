@@ -1,18 +1,23 @@
 /**
  * Single source of truth for the scroll-scrubbed construction hero.
  *
- * High-resolution stills live in /public/hero/stills/s01.webp … s11.webp;
- * legacy frame sequences live in /public/hero/frames/{desktop,mobile}/f0001.webp … f0150.webp.
+ * The primary hero is a 1920x1080 MP4 scrubbed by scroll
+ * (/hero/hero-build.mp4). The 11 high-resolution stills in
+ * /public/hero/stills are the fallback for browsers that cannot scrub video
+ * reliably (Safari/iOS) or when the video fails to load.
+ *
  * Keep this manifest free of browser APIs so it can be imported anywhere.
  */
 
-export const FRAME_COUNT = 150;
-
-export const DESKTOP_FRAMES_BASE = "/hero/frames/desktop";
-export const MOBILE_FRAMES_BASE = "/hero/frames/mobile";
-
 export const HERO_POSTER = "/hero/hero-poster.jpg";
+export const HERO_POSTER_MOBILE = "/hero/hero-poster-mobile.jpg";
 export const HERO_VIDEO = "/hero/hero-build.mp4";
+export const HERO_VIDEO_MOBILE = "/hero/hero-build-mobile.mp4";
+
+/** Swap a still path to its 960 px mobile variant (or back). */
+export function heroStillSrc(src: string, mobile: boolean): string {
+  return mobile ? src.replace("/hero/stills/", "/hero/stills-mobile/") : src;
+}
 
 export interface HeroShot {
   readonly src: string;
@@ -125,10 +130,26 @@ export const HERO_STAGES = [
   },
 ] as const satisfies readonly HeroStage[];
 
-/** Zero-based frame index for a 0–1 scroll progress value. */
-export function frameIndexForProgress(progress: number): number {
-  const p = Math.min(1, Math.max(0, progress));
-  return Math.min(FRAME_COUNT - 1, Math.max(0, Math.round(p * (FRAME_COUNT - 1))));
+export interface HeroStageCopyInput {
+  label?: string;
+  kicker?: string;
+  title?: string;
+  body?: string;
+}
+
+/** Merge CMS stage copy onto the fixed scroll timing manifest. */
+export function mergeHeroStages(cmsStages?: readonly HeroStageCopyInput[]): HeroStage[] {
+  return HERO_STAGES.map((stage, index) => {
+    const custom = cmsStages?.[index];
+    if (!custom) return stage;
+    return {
+      ...stage,
+      label: custom.label || stage.label,
+      kicker: custom.kicker || stage.kicker,
+      title: custom.title || stage.title,
+      body: custom.body || stage.body,
+    };
+  });
 }
 
 /** Zero-based stage index for a 0–1 scroll progress value. */
@@ -138,10 +159,4 @@ export function stageIndexForProgress(progress: number): number {
     if (p >= HERO_STAGES[index].start) return index;
   }
   return 0;
-}
-
-/** Public URL for a zero-based frame index. */
-export function frameUrl(base: string, index: number): string {
-  const frame = Math.min(FRAME_COUNT - 1, Math.max(0, Math.trunc(index)));
-  return `${base}/f${String(frame + 1).padStart(4, "0")}.webp`;
 }

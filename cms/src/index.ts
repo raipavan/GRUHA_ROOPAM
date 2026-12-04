@@ -248,11 +248,46 @@ const siteSetting = {
   email: "hello@griharoopam.com",
   address: "Plot 42, Road No. 12, Banjara Hills",
   city: "Hyderabad, Telangana 500034",
+  hours: "Monday – Saturday, 9:30 – 18:30",
   instagram: "https://instagram.com/griharoopam",
   whatsapp: "https://wa.me/919000000000",
   mapEmbed:
     "https://maps.google.com/maps?q=Banjara%20Hills%20Hyderabad&t=&z=13&ie=UTF8&iwloc=&output=embed",
   footerNote: "Architecture, construction and interiors — under one roof.",
+  navLinks: [
+    { label: "Projects", href: "/projects", external: false },
+    { label: "Services", href: "/services", external: false },
+    { label: "About Us", href: "/about", external: false },
+    { label: "Contact", href: "/contact", external: false },
+  ],
+  navCtaLabel: "Let's talk",
+  navCtaHref: "/contact",
+  footerExploreLinks: [
+    { label: "Projects", href: "/projects", external: false },
+    { label: "Services", href: "/services", external: false },
+    { label: "About Us", href: "/about", external: false },
+    { label: "Contact", href: "/contact", external: false },
+  ],
+  footerServices: [
+    "Architecture & Design",
+    "Structural Construction",
+    "Interior Design",
+    "Turnkey Execution",
+  ],
+  footerHeadings: {
+    explore: "Explore",
+    services: "What we do",
+    contact: "Get in touch",
+  },
+  notFoundEyebrow: "404",
+  notFoundTitle: "This room doesn't exist yet.",
+  notFoundBody:
+    "The page you were looking for has moved or never made it off the drawing board.",
+  seo: {
+    metaTitle: "Griha Roopam — Design, Build, Belong",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+  },
 };
 
 const homepage = {
@@ -262,34 +297,274 @@ const homepage = {
     "A design-and-build studio crafting considered residences, workspaces and interiors across Hyderabad.",
   ctaLabel: "Start your project",
   ctaHref: "/contact",
+  heroSecondaryCtaLabel: "Explore projects",
+  heroSecondaryCtaHref: "/projects",
   scrollHint: "Scroll to build",
+  heroStages: [
+    {
+      label: "Site",
+      kicker: "00 — SITE",
+      title: "A plot, and a question.",
+      body: "We read the land first — its levels, its light, and the way it already moves. Then we draw.",
+    },
+    {
+      label: "Foundation",
+      kicker: "01 — FOUNDATION",
+      title: "Good homes start below ground.",
+      body: "Soil tests, setting out, footings and plinth. The work no one photographs is the work everything rests on.",
+    },
+    {
+      label: "Structure",
+      kicker: "02 — STRUCTURE",
+      title: "Brick by brick, on a checked grid.",
+      body: "Laterite and wire-cut brick rise between an RCC frame — every course plumbed, every opening set where the light asks.",
+    },
+    {
+      label: "Shell",
+      kicker: "03 — SHELL",
+      title: "Timber, tile, and the first coat.",
+      body: "Hand-cut roof trusses, terracotta tiles and lime plaster close the house against the monsoon.",
+    },
+    {
+      label: "Finishing",
+      kicker: "04 — FINISHING",
+      title: "Carved wood and cool stone.",
+      body: "Granite steps, teak joinery and paint — the interior takes shape in the hands of carpenters and masons.",
+    },
+    {
+      label: "Home",
+      kicker: "05 — HOME",
+      title: "And finally, a home.",
+      body: "Lamps lit, brass polished, the courtyard filled with flowers. We hand over keys, not excuses.",
+    },
+  ],
+  introEyebrow: "The studio",
   introTitle: "From bare ground to a life well lived.",
   introBody:
     "We are a single team of architects, engineers and interior designers. That means one vision from the first sketch to the last switch plate — no handoffs, no diluted ideas, no surprises on site.",
+  trustPoints: [
+    {
+      title: "Transparent pricing",
+      body: "Line-item BOQs and staged payments. No hidden variations.",
+      icon: "pricing",
+    },
+    {
+      title: "Quality inspected",
+      body: "Checked at every stage by our own engineers, not a third party.",
+      icon: "quality",
+    },
+    {
+      title: "Delivered on schedule",
+      body: "A published stage plan, reviewed every single week.",
+      icon: "schedule",
+    },
+    {
+      title: "One accountable team",
+      body: "Architects, engineers and interiors under one roof.",
+      icon: "team",
+    },
+  ],
+  marqueeWords: ["Design", "Build", "Interior", "Handover", "Belong"],
+  interiorsEyebrow: "Inside",
   interiorsTitle: "Inside, the story continues.",
   interiorsBody:
     "Every room is drawn around the way you actually live — the light, the texture, the quiet corners. Our interiors team works alongside the structure team from day one, so nothing feels added on later.",
+  interiorsScrollHint: "Scroll to explore the rooms",
+  featuredHeading: {
+    eyebrow: "Selected work",
+    title: "Homes, studios and spaces we've handed over.",
+    linkLabel: "View all projects →",
+    linkHref: "/projects",
+  },
+  servicesHeading: {
+    eyebrow: "What we do",
+    title: "One team, from first sketch to last switch plate.",
+    linkLabel: "All services →",
+    linkHref: "/services",
+  },
+  processHeading: {
+    eyebrow: "How it works",
+    title: "A process you can actually follow.",
+  },
+  craftHeading: {
+    eyebrow: "The Griha standard",
+    title: "The details you only notice when they are missing.",
+    body: "A home is a thousand small decisions. We document each one, inspect it on site and hand it over with the evidence.",
+  },
+  craftTagline: "Built to be lived in",
+  craftItems: [
+    {
+      number: "01",
+      title: "Structure before surface",
+      body: "Soil tests, engineered RCC frames and cured slabs. The parts you never see are the parts we inspect hardest.",
+    },
+    {
+      number: "02",
+      title: "Services that disappear",
+      body: "Concealed conduits, planned plumbing shafts and labelled switch circuits — so future repairs never mean breaking a wall.",
+    },
+    {
+      number: "03",
+      title: "Materials that age well",
+      body: "Natural stone, seasoned hardwood and low-VOC finishes chosen for how they wear in ten years, not how they photograph on day one.",
+    },
+    {
+      number: "04",
+      title: "A handover you can use",
+      body: "As-built drawings, warranty files and a walkthrough with the site team. You leave knowing how your home works.",
+    },
+  ],
+  testimonialsHeading: {
+    eyebrow: "In their words",
+    title: "The clients who send their friends.",
+  },
+  faqHeading: {
+    eyebrow: "Before you ask",
+    title: "The questions we hear most.",
+    body: "Still unsure about something? Call us — we would rather answer it now than on site.",
+  },
+  ctaHeading: {
+    eyebrow: "Start a project",
+    title: "Let's build something that lasts.",
+    body: "Tell us about your site, your budget and how you want to live. We'll tell you honestly what is possible.",
+    linkLabel: "Book a consultation",
+    linkHref: "/contact",
+  },
   stats: [
     { value: "120+", label: "Homes delivered" },
     { value: "18", label: "Years building" },
     { value: "4.2M", label: "Sq ft constructed" },
     { value: "96%", label: "Client referrals" },
   ],
+  faqs: [
+    {
+      question: "What does a project cost?",
+      answer:
+        "Every project is priced from a line-by-line BOQ after we understand the site, the scope and the finish level. You approve the cost before work starts, and variations are quoted in writing — never added silently to the bill.",
+    },
+    {
+      question: "How long does a home take?",
+      answer:
+        "A typical 4,000–6,000 sq ft residence takes 12–16 months from design freeze to handover. We publish a stage-wise schedule at the start and review it every week, so you always know what is happening next.",
+    },
+    {
+      question: "Do you handle design and construction together?",
+      answer:
+        "Yes. Architects, engineers, interior designers and site supervisors sit in one team. That removes the gap between the drawing and the build, and gives you a single point of accountability.",
+    },
+    {
+      question: "Can you work with my existing architect?",
+      answer:
+        "Often, yes. We can execute drawings you already have, or provide independent project management that controls cost, quality and schedule while your consultant stays involved.",
+    },
+    {
+      question: "What areas do you build in?",
+      answer:
+        "We work across Hyderabad and the surrounding districts, with project offices in Banjara Hills. For larger commissions we travel within Telangana and Andhra Pradesh.",
+    },
+    {
+      question: "What happens after handover?",
+      answer:
+        "You get a documentation pack, a joint snag walk and a one-year workmanship warranty. Our team remains reachable for maintenance questions and the small adjustments every new home needs.",
+    },
+  ],
+  seo: {
+    metaTitle: "Griha Roopam — Design, Build, Belong",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+  },
 };
 
 const aboutPage = {
+  eyebrow: "About us",
+  heroIntro: "Architecture, construction and interiors — under one roof.",
+  badgeText: "Hyderabad · Since 2007",
+  storyEyebrow: "Our story",
   storyTitle: "A studio built the way we build houses — patiently.",
   story:
     "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Hyderabad, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
+  missionEyebrow: "Our mission",
   missionTitle: "Good homes should outlive trends.",
   mission:
     "We design for the long term — materials that age well, plans that adapt as families grow, and details that are built to be maintained rather than replaced. Our measure of success is a client who calls us back for their next project, or sends a friend.",
+  primaryCtaLabel: "Start your project",
+  primaryCtaHref: "/contact",
+  secondaryCtaLabel: "See our work",
+  secondaryCtaHref: "/projects",
+  valuesHeading: {
+    eyebrow: "What we value",
+    title: "Four things we refuse to compromise.",
+  },
+  peopleHeading: {
+    eyebrow: "The people",
+    title: "Small by choice, senior by design.",
+  },
   values: [
     { title: "One team", description: "Architects, engineers and interior designers sit together from day one. No handoffs, no blame." },
     { title: "Honest cost", description: "Line-item BOQs, staged payments and no surprise variations. You always know where the money is." },
     { title: "Built to last", description: "We choose materials for how they will look in ten years, not for how they photograph on day one." },
     { title: "On time", description: "We commit to dates we can defend, then protect them with weekly reviews and real site supervision." },
   ],
+  seo: {
+    metaTitle: "About Us",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+  },
+};
+
+const projectsPage = {
+  eyebrow: "Selected work",
+  title: "Projects we've handed over.",
+  intro:
+    "A small selection of homes, workspaces and interiors. Each one designed, built and finished by the same team.",
+  filterAllLabel: "All",
+  emptyMessage: "No projects in this category yet.",
+  detailBackLabel: "← All projects",
+  detailBriefEyebrow: "The brief",
+  detailNextEyebrow: "Next project",
+  seo: {
+    metaTitle: "Projects",
+    metaDescription:
+      "Selected residences, workspaces and interiors delivered by Griha Roopam across Hyderabad.",
+  },
+};
+
+const servicesPage = {
+  eyebrow: "What we do",
+  title: "One team, from first sketch to last switch plate.",
+  intro:
+    "Most projects fail in the gaps between architect, contractor and interior designer. We removed the gaps by keeping all three under one roof.",
+  bandTitle: "Not sure which service you need? Start with a conversation.",
+  bandButtonLabel: "Talk to the studio",
+  bandButtonHref: "/contact",
+  seo: {
+    metaTitle: "Services",
+    metaDescription:
+      "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
+  },
+};
+
+const contactPage = {
+  eyebrow: "Contact",
+  title: "Tell us what you're imagining.",
+  intro:
+    "A site visit is free and there is no obligation. Bring your drawings, your questions, or just a rough idea — we will tell you honestly what is possible.",
+  formEyebrow: "Project enquiry",
+  formHeading: "Start with a conversation.",
+  projectTypeOptions: ["New home", "Interiors", "Commercial", "Renovation", "Something else"],
+  budgetOptions: ["To be discussed", "Under ₹50L", "₹50L – ₹1Cr", "₹1Cr – ₹3Cr", "₹3Cr+"],
+  submitLabel: "Send enquiry",
+  replyNote: "We reply within one working day",
+  successEyebrow: "Thank you",
+  successTitle: "Your note is with us.",
+  successBody:
+    "A member of the studio will get back to you within one working day. If it is urgent, call us directly — we answer our own phones.",
+  successResetLabel: "Send another enquiry →",
+  seo: {
+    metaTitle: "Contact",
+    metaDescription:
+      "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
+  },
 };
 
 const allowPublic = async (strapi: Core.Strapi, actions: string[]) => {
@@ -328,14 +603,55 @@ const seedCollection = async (
   strapi.log.info(`[seed] Created ${rows.length} entries for ${uid}`);
 };
 
-const seedSingle = async (strapi: Core.Strapi, uid: string, data: Record<string, unknown>) => {
-  const existing = await (strapi.documents as any)(uid).findFirst();
-  if (existing) return;
-  try {
-    await (strapi.documents as any)(uid).create({ data, status: "published" });
-    strapi.log.info(`[seed] Created ${uid}`);
-  } catch (error) {
-    strapi.log.error(`[seed] Failed to create ${uid}`, error);
+/**
+ * Create a single-type entry when missing, or backfill only null/empty fields
+ * on an existing entry so editor customizations are never overwritten.
+ */
+const backfillSingle = async (
+  strapi: Core.Strapi,
+  uid: string,
+  seed: Record<string, unknown>,
+  populate: Record<string, unknown> = {},
+) => {
+  const existing = await (strapi.documents as any)(uid).findFirst({
+    status: "published",
+    ...(Object.keys(populate).length ? { populate } : {}),
+  });
+
+  if (!existing) {
+    try {
+      await (strapi.documents as any)(uid).create({ data: seed, status: "published" });
+      strapi.log.info(`[seed] Created ${uid}`);
+    } catch (error) {
+      strapi.log.error(`[seed] Failed to create ${uid}`, error);
+    }
+    return;
+  }
+
+  const patch: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(seed)) {
+    const current = existing[key];
+    const empty =
+      current === null ||
+      current === undefined ||
+      current === "" ||
+      (Array.isArray(current) && current.length === 0);
+    if (empty) {
+      patch[key] = value;
+    }
+  }
+
+  if (Object.keys(patch).length > 0) {
+    try {
+      await (strapi.documents as any)(uid).update({
+        documentId: existing.documentId,
+        data: patch,
+        status: "published",
+      });
+      strapi.log.info(`[seed] Backfilled ${Object.keys(patch).length} field(s) on ${uid}`);
+    } catch (error) {
+      strapi.log.error(`[seed] Failed to backfill ${uid}`, error);
+    }
   }
 };
 
@@ -357,12 +673,41 @@ export default {
       "api::site-setting.site-setting.find",
       "api::homepage.homepage.find",
       "api::about-page.about-page.find",
+      "api::projects-page.projects-page.find",
+      "api::services-page.services-page.find",
+      "api::contact-page.contact-page.find",
       "api::enquiry.enquiry.create",
     ]);
 
-    await seedSingle(strapi, "api::site-setting.site-setting", siteSetting);
-    await seedSingle(strapi, "api::homepage.homepage", homepage);
-    await seedSingle(strapi, "api::about-page.about-page", aboutPage);
+    await backfillSingle(strapi, "api::site-setting.site-setting", siteSetting, {
+      navLinks: true,
+      footerExploreLinks: true,
+      seo: true,
+    });
+    await backfillSingle(strapi, "api::homepage.homepage", homepage, {
+      heroStages: true,
+      trustPoints: true,
+      featuredHeading: true,
+      servicesHeading: true,
+      processHeading: true,
+      craftHeading: true,
+      craftItems: true,
+      testimonialsHeading: true,
+      faqHeading: true,
+      ctaHeading: true,
+      stats: true,
+      faqs: true,
+      seo: true,
+    });
+    await backfillSingle(strapi, "api::about-page.about-page", aboutPage, {
+      valuesHeading: true,
+      peopleHeading: true,
+      values: true,
+      seo: true,
+    });
+    await backfillSingle(strapi, "api::projects-page.projects-page", projectsPage, { seo: true });
+    await backfillSingle(strapi, "api::services-page.services-page", servicesPage, { seo: true });
+    await backfillSingle(strapi, "api::contact-page.contact-page", contactPage, { seo: true });
 
     await seedCollection(strapi, "api::project.project", projects);
     await seedCollection(strapi, "api::service.service", services);

@@ -1,0 +1,25 @@
+{
+  "collectionName": "components_shared_hero_stages",
+  "info": {
+    "displayName": "Hero Stage",
+    "icon": "layer"
+  },
+  "options": {},
+  "attributes": {
+    "label": {
+      "type": "string",
+      "required": true
+    },
+    "kicker": {
+      "type": "string",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "text"
+    }
+  }
+}

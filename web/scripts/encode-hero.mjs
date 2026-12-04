@@ -1,14 +1,19 @@
 #!/usr/bin/env node
 /**
- * encode-hero.mjs — build the scroll-scrubbed hero assets from a single master video.
+ * encode-hero.mjs — build the scroll-scrubbed hero video from a single master.
  *
  * Inputs  : hero-source/master.mp4
  *           hero-source/poster-source.jpg (optional)
- * Outputs : public/hero/hero-build.mp4
- *           public/hero/hero-build.webm
- *           public/hero/hero-poster.jpg
- *           public/hero/frames/desktop/f0001.webp …
- *           public/hero/frames/mobile/f0001.webp …
+ * Outputs : public/hero/hero-build.mp4        (scroll-seek optimised, dense keyframes)
+ *           public/hero/hero-build-mobile.mp4 (1080 px, for phones that scrub video)
+ *           public/hero/hero-poster.jpg       (first-frame poster)
+ *           public/hero/hero-poster-mobile.jpg
+ *           public/hero/stills-mobile/*.webp  (960 px fallback stills)
+ *
+ * The hero scrubs this video directly instead of drawing a 150-frame WebP
+ * sequence. Dense keyframes (one every half second) make scroll seeking fast
+ * and accurate; the frame sequence was ~128 MB and has been retired. Safari/iOS
+ * use the 11 stills in public/hero/stills (960 px variants on phones).
  *
  * Usage (from the `web` directory):
  *   node scripts/encode-hero.mjs
@@ -17,13 +22,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  statSync,
-  unlinkSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -31,15 +30,21 @@ import { fileURLToPath } from "node:url";
 // Configuration
 // ---------------------------------------------------------------------------
 
-const TARGET_FPS = 15; // frames exported per second of master video
-const EXPECTED_FRAMES = 150; // 10 s at 15 fps — what the frontend assumes
-const DESKTOP_WIDTH = 1920;
-const DESKTOP_QUALITY = 84;
-const MOBILE_WIDTH = 1080;
-const MOBILE_QUALITY = 78;
+const TARGET_WIDTH = 1920;
+const TARGET_HEIGHT = 1080;
 const POSTER_AT = 0.0; // poster matches the opening frame shown before scrolling
-const DESKTOP_BUDGET_BYTES = 45 * 1024 * 1024; // ~45 MB
-const MOBILE_BUDGET_BYTES = 20 * 1024 * 1024; // ~20 MB
+
+// Scrub settings: 15-frame GOP ≈ a keyframe every 0.5 s. Seeking to a scroll
+// position lands within half a second of the requested frame and decodes at
+// most a handful of frames. CRF 28 keeps the detailed photography sharp while
+// staying inside the hero's weight budget.
+const MP4_CRF = 28;
+const MOBILE_WIDTH = 1080;
+const MOBILE_CRF = 27;
+const GOP = 15;
+
+const MP4_BUDGET_BYTES = 14 * 1024 * 1024;
+const MOBILE_BUDGET_BYTES = 6 * 1024 * 1024;
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(SCRIPT_DIR, "..");
@@ -49,13 +54,14 @@ const MASTER_PATH = path.join(SOURCE_DIR, "master.mp4");
 const POSTER_SOURCE_PATH = path.join(SOURCE_DIR, "poster-source.jpg");
 
 const MP4_OUT = path.join(HERO_DIR, "hero-build.mp4");
-const WEBM_OUT = path.join(HERO_DIR, "hero-build.webm");
+const MOBILE_MP4_OUT = path.join(HERO_DIR, "hero-build-mobile.mp4");
 const POSTER_OUT = path.join(HERO_DIR, "hero-poster.jpg");
-const FRAMES_DIR = path.join(HERO_DIR, "frames");
-const DESKTOP_FRAMES_DIR = path.join(FRAMES_DIR, "desktop");
-const MOBILE_FRAMES_DIR = path.join(FRAMES_DIR, "mobile");
-
-const FRAME_FILE_RE = /^f\d{4}\.webp$/;
+const POSTER_MOBILE_OUT = path.join(HERO_DIR, "hero-poster-mobile.jpg");
+const STILLS_DIR = path.join(HERO_DIR, "stills");
+const STILLS_MOBILE_DIR = path.join(HERO_DIR, "stills-mobile");
+const MOBILE_STILL_WIDTH = 960;
+const LEGACY_WEBM = path.join(HERO_DIR, "hero-build.webm");
+const LEGACY_FRAMES_DIR = path.join(HERO_DIR, "frames");
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -74,9 +80,6 @@ const quoteArg = (arg) => (/[\s"]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` :
 
 const describeCommand = (command, args) =>
   [command, ...args].map(quoteArg).join(" ");
-
-const sumFileSizes = (dir, files) =>
-  files.reduce((total, file) => total + statSync(path.join(dir, file)).size, 0);
 
 const indent = (text, prefix = "    ") =>
   text
@@ -107,14 +110,6 @@ function failMissingTools(missing) {
   console.error("  Install FFmpeg on Windows, then reopen your terminal:");
   console.error("");
   console.error("    winget install Gyan.FFmpeg");
-  console.error("    # or, with Chocolatey:");
-  console.error("    choco install ffmpeg");
-  console.error("");
-  console.error("  Verify the install with:");
-  console.error("    ffmpeg -version");
-  console.error("    ffprobe -version");
-  console.error("");
-  console.error("  The script cannot run until ffmpeg and ffprobe are available.");
   console.error("");
   process.exit(1);
 }
@@ -132,14 +127,8 @@ if (!existsSync(MASTER_PATH)) {
   console.error("✖ Master video not found.");
   console.error(`  Expected: ${MASTER_PATH}`);
   console.error("");
-  console.error("  Put the assembled 10 s, 1920x1080 master at:");
-  console.error("    hero-source/master.mp4  (relative to the web directory)");
-  console.error("");
-  console.error("  Optionally add a poster still at:");
-  console.error("    hero-source/poster-source.jpg");
-  console.error("");
-  console.error("  Then re-run from the `web` directory:");
-  console.error("    node scripts/encode-hero.mjs");
+  console.error("  Run the master builder first:");
+  console.error("    node scripts/build-hero-master.mjs");
   console.error("");
   process.exit(1);
 }
@@ -186,7 +175,7 @@ function probeMaster(filePath) {
     "-show_entries",
     "stream=width,height,avg_frame_rate,r_frame_rate,nb_frames,duration",
     "-show_entries",
-    "format=duration",
+    "format=duration,size",
     "-of",
     "json",
     filePath,
@@ -222,41 +211,45 @@ function probeMaster(filePath) {
   };
 
   const fps = parseRate(stream.avg_frame_rate) || parseRate(stream.r_frame_rate);
-  const duration = Number(
-    data.format?.duration ?? stream.duration ?? NaN,
-  );
+  const duration = Number(data.format?.duration ?? stream.duration ?? NaN);
 
   return {
     width: Number(stream.width) || 0,
     height: Number(stream.height) || 0,
     fps,
     duration,
+    frames: Number(stream.nb_frames) || 0,
+    size: Number(data.format?.size) || 0,
   };
 }
 
-// ---------------------------------------------------------------------------
-// Output preparation
-// ---------------------------------------------------------------------------
-
-for (const dir of [HERO_DIR, FRAMES_DIR, DESKTOP_FRAMES_DIR, MOBILE_FRAMES_DIR]) {
-  mkdirSync(dir, { recursive: true });
+function countKeyframes(filePath) {
+  const result = spawnSync(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-select_streams",
+      "v:0",
+      "-show_entries",
+      "packet=flags",
+      "-of",
+      "csv=p=0",
+      filePath,
+    ],
+    { encoding: "utf8", windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
+  );
+  if (result.status !== 0) return null;
+  return (result.stdout || "")
+    .split(/\r?\n/)
+    .filter((line) => line.includes("K")).length;
 }
 
-// Remove previously generated frames so reruns never leave stale frames behind.
-function clearGeneratedFrames(dir) {
-  for (const entry of readdirSync(dir)) {
-    if (FRAME_FILE_RE.test(entry)) {
-      unlinkSync(path.join(dir, entry));
-    }
-  }
-}
-
-clearGeneratedFrames(DESKTOP_FRAMES_DIR);
-clearGeneratedFrames(MOBILE_FRAMES_DIR);
-
 // ---------------------------------------------------------------------------
-// Probe + encode
+// Encode
 // ---------------------------------------------------------------------------
+
+mkdirSync(HERO_DIR, { recursive: true });
 
 const master = probeMaster(MASTER_PATH);
 
@@ -274,20 +267,28 @@ console.log(
 );
 
 try {
-  // 1. H.264 MP4 (no audio)
+  // 1. H.264 MP4 — the scroll-scrub source.
   runFfmpeg(
     [
       "-y",
       "-i",
       MASTER_PATH,
       "-vf",
-      "scale=1920:1080:flags=lanczos",
+      `scale=${TARGET_WIDTH}:${TARGET_HEIGHT}:flags=lanczos`,
       "-c:v",
       "libx264",
       "-preset",
       "slow",
       "-crf",
-      "20",
+      String(MP4_CRF),
+      "-profile:v",
+      "high",
+      "-g",
+      String(GOP),
+      "-keyint_min",
+      String(GOP),
+      "-sc_threshold",
+      "0",
       "-pix_fmt",
       "yuv420p",
       "-movflags",
@@ -295,32 +296,42 @@ try {
       "-an",
       MP4_OUT,
     ],
-    "H.264 MP4 (1920x1080, CRF 20)",
+    `H.264 MP4 (${TARGET_WIDTH}x${TARGET_HEIGHT}, CRF ${MP4_CRF}, keyframe every ${GOP} frames)`,
   );
 
-  // 2. VP9 WebM (no audio)
+  // 2. Mobile MP4 — narrower, cheaper to decode while scrubbing on a phone.
   runFfmpeg(
     [
       "-y",
       "-i",
       MASTER_PATH,
       "-vf",
-      "scale=1920:1080:flags=lanczos",
+      `scale=${MOBILE_WIDTH}:-2:flags=lanczos`,
       "-c:v",
-      "libvpx-vp9",
+      "libx264",
+      "-preset",
+      "slow",
       "-crf",
-      "28",
-      "-b:v",
+      String(MOBILE_CRF),
+      "-profile:v",
+      "high",
+      "-g",
+      String(GOP),
+      "-keyint_min",
+      String(GOP),
+      "-sc_threshold",
       "0",
-      "-row-mt",
-      "1",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
       "-an",
-      WEBM_OUT,
+      MOBILE_MP4_OUT,
     ],
-    "VP9 WebM (1920x1080, CRF 28)",
+    `Mobile H.264 MP4 (${MOBILE_WIDTH}px, CRF ${MOBILE_CRF})`,
   );
 
-  // 3. Poster — use poster-source.jpg when provided, otherwise grab opening frame.
+  // 3. Poster — use poster-source.jpg when provided, otherwise grab the opener.
   if (existsSync(POSTER_SOURCE_PATH)) {
     runFfmpeg(
       [
@@ -328,11 +339,11 @@ try {
         "-i",
         POSTER_SOURCE_PATH,
         "-vf",
-        "scale=1920:1080:flags=lanczos",
+        `scale=${TARGET_WIDTH}:${TARGET_HEIGHT}:flags=lanczos`,
         "-frames:v",
         "1",
         "-q:v",
-        "1",
+        "4",
         POSTER_OUT,
       ],
       "Poster JPEG (from poster-source.jpg)",
@@ -352,56 +363,62 @@ try {
         "-frames:v",
         "1",
         "-vf",
-        "scale=1920:1080:flags=lanczos",
+        `scale=${TARGET_WIDTH}:${TARGET_HEIGHT}:flags=lanczos`,
         "-q:v",
-        "1",
+        "4",
         POSTER_OUT,
       ],
       `Poster JPEG (frame at ${posterTime.toFixed(2)} s)`,
     );
   }
 
-  // 4. Desktop frame sequence
+  // 4. Mobile poster — halve the bytes phones download before the first frame.
   runFfmpeg(
     [
       "-y",
       "-i",
-      MASTER_PATH,
+      POSTER_OUT,
       "-vf",
-      `fps=${TARGET_FPS},scale=${DESKTOP_WIDTH}:-2:flags=lanczos`,
-      "-c:v",
-      "libwebp",
-      "-quality",
-      String(DESKTOP_QUALITY),
-      "-compression_level",
-      "6",
-      "-start_number",
+      `scale=${MOBILE_WIDTH}:-2:flags=lanczos`,
+      "-frames:v",
       "1",
-      path.join(DESKTOP_FRAMES_DIR, "f%04d.webp"),
+      "-q:v",
+      "4",
+      POSTER_MOBILE_OUT,
     ],
-    `Desktop WebP frames (${DESKTOP_WIDTH}px, ${DESKTOP_QUALITY} quality)`,
+    `Mobile poster JPEG (${MOBILE_WIDTH}px)`,
   );
 
-  // 5. Mobile frame sequence
-  runFfmpeg(
-    [
-      "-y",
-      "-i",
-      MASTER_PATH,
-      "-vf",
-      `fps=${TARGET_FPS},scale=${MOBILE_WIDTH}:-2:flags=lanczos`,
-      "-c:v",
-      "libwebp",
-      "-quality",
-      String(MOBILE_QUALITY),
-      "-compression_level",
-      "6",
-      "-start_number",
-      "1",
-      path.join(MOBILE_FRAMES_DIR, "f%04d.webp"),
-    ],
-    `Mobile WebP frames (${MOBILE_WIDTH}px, ${MOBILE_QUALITY} quality)`,
-  );
+  // 5. 960 px stills for the Safari/iOS canvas fallback.
+  if (existsSync(STILLS_DIR)) {
+    mkdirSync(STILLS_MOBILE_DIR, { recursive: true });
+    const stills = readdirSync(STILLS_DIR)
+      .filter((file) => file.endsWith(".webp"))
+      .sort();
+    for (const file of stills) {
+      runFfmpeg(
+        [
+          "-y",
+          "-i",
+          path.join(STILLS_DIR, file),
+          "-vf",
+          `scale=${MOBILE_STILL_WIDTH}:-2:flags=lanczos`,
+          "-c:v",
+          "libwebp",
+          "-quality",
+          "76",
+          "-compression_level",
+          "6",
+          path.join(STILLS_MOBILE_DIR, file),
+        ],
+        `Mobile still ${file}`,
+      );
+    }
+  } else {
+    console.warn(
+      `  ! ${toDisplayPath(STILLS_DIR)} not found — skipped the mobile still set.`,
+    );
+  }
 } catch (error) {
   console.error("");
   console.error("✖ Hero encoding failed.");
@@ -416,42 +433,31 @@ try {
   process.exit(1);
 }
 
+// Retire the old 150-frame sequences and WebM source: the component no longer
+// loads them and they added ~150 MB to the static export.
+if (existsSync(LEGACY_FRAMES_DIR)) {
+  rmSync(LEGACY_FRAMES_DIR, { recursive: true, force: true });
+}
+if (existsSync(LEGACY_WEBM)) {
+  rmSync(LEGACY_WEBM, { force: true });
+}
+
 // ---------------------------------------------------------------------------
 // Verify + summarize
 // ---------------------------------------------------------------------------
 
-const desktopFiles = readdirSync(DESKTOP_FRAMES_DIR)
-  .filter((file) => FRAME_FILE_RE.test(file))
-  .sort();
-const mobileFiles = readdirSync(MOBILE_FRAMES_DIR)
-  .filter((file) => FRAME_FILE_RE.test(file))
-  .sort();
-
-if (desktopFiles.length !== mobileFiles.length) {
-  console.error("");
-  console.error("✖ Frame count mismatch between desktop and mobile sequences.");
-  console.error(`  desktop: ${desktopFiles.length} frames`);
-  console.error(`  mobile : ${mobileFiles.length} frames`);
-  console.error("  Delete public/hero/frames and re-run the script.");
-  console.error("");
-  process.exit(1);
-}
-
-const frameCount = desktopFiles.length;
-const desktopBytes = sumFileSizes(DESKTOP_FRAMES_DIR, desktopFiles);
-const mobileBytes = sumFileSizes(MOBILE_FRAMES_DIR, mobileFiles);
-
-if (frameCount !== EXPECTED_FRAMES) {
-  console.warn("");
-  console.warn(
-    `! Warning: exported ${frameCount} frames at ${TARGET_FPS} fps, but the ` +
-      `frontend expects ${EXPECTED_FRAMES} (10 s at ${TARGET_FPS} fps).`,
-  );
-  console.warn(
-    "  The master duration is not exactly 10 s. The sequence is still valid " +
-      "and both sets match; adjust the frontend frame count if needed.",
-  );
-}
+const mp4 = probeMaster(MP4_OUT);
+const mp4Bytes = statSync(MP4_OUT).size;
+const mobileBytes = statSync(MOBILE_MP4_OUT).size;
+const posterBytes = statSync(POSTER_OUT).size;
+const posterMobileBytes = statSync(POSTER_MOBILE_OUT).size;
+const mobileStillBytes = existsSync(STILLS_MOBILE_DIR)
+  ? readdirSync(STILLS_MOBILE_DIR).reduce(
+      (sum, file) => sum + statSync(path.join(STILLS_MOBILE_DIR, file)).size,
+      0,
+    )
+  : 0;
+const keyframes = countKeyframes(MP4_OUT);
 
 console.log("");
 console.log("──────────────────────────────────────────────");
@@ -459,44 +465,39 @@ console.log("Hero build complete");
 console.log("──────────────────────────────────────────────");
 console.log(
   `  Duration       : ${
-    Number.isFinite(master.duration) ? `${master.duration.toFixed(3)} s` : "unknown"
+    Number.isFinite(mp4.duration) ? `${mp4.duration.toFixed(3)} s` : "unknown"
   }`,
 );
+console.log(`  Resolution     : ${mp4.width}x${mp4.height}`);
 console.log(
-  `  Source         : ${master.width}x${master.height}` +
-    (Number.isFinite(master.fps) ? ` @ ${master.fps.toFixed(2)} fps` : ""),
+  `  Frame rate     : ${Number.isFinite(mp4.fps) ? mp4.fps.toFixed(2) : "?"} fps`,
 );
-console.log(`  Frames         : ${frameCount} per breakpoint @ ${TARGET_FPS} fps`);
-console.log(`  Desktop frames : ${desktopFiles.length} (${formatBytes(desktopBytes)})`);
-console.log(`  Mobile frames  : ${mobileFiles.length} (${formatBytes(mobileBytes)})`);
+console.log(`  MP4 keyframes  : ${keyframes ?? "unknown"}`);
+console.log("");
 
-if (desktopBytes > DESKTOP_BUDGET_BYTES) {
+const outputs = [
+  ["MP4    ", MP4_OUT, mp4Bytes],
+  ["Mobile ", MOBILE_MP4_OUT, mobileBytes],
+  ["Poster ", POSTER_OUT, posterBytes],
+  ["PosterM", POSTER_MOBILE_OUT, posterMobileBytes],
+  ["Stills ", STILLS_MOBILE_DIR, mobileStillBytes],
+];
+
+console.log("Outputs:");
+for (const [label, target, size] of outputs) {
+  console.log(`  ✓ ${label}  ${toDisplayPath(target)}  (${formatBytes(size)})`);
+}
+
+if (mp4Bytes > MP4_BUDGET_BYTES) {
   console.warn(
-    `! Desktop frames exceed the ~${formatBytes(DESKTOP_BUDGET_BYTES)} budget (${formatBytes(desktopBytes)}). ` +
-      "Lower -quality or reduce DESKTOP_WIDTH.",
+    `\n! MP4 is ${formatBytes(mp4Bytes)}, over the ${formatBytes(MP4_BUDGET_BYTES)} budget. ` +
+      "Raise MP4_CRF by 1–2 before reducing the keyframe density.",
   );
 }
 if (mobileBytes > MOBILE_BUDGET_BYTES) {
   console.warn(
-    `! Mobile frames exceed the ~${formatBytes(MOBILE_BUDGET_BYTES)} budget (${formatBytes(mobileBytes)}). ` +
-      "Lower -quality or reduce MOBILE_WIDTH.",
+    `\n! Mobile MP4 is ${formatBytes(mobileBytes)}, over the ${formatBytes(MOBILE_BUDGET_BYTES)} budget. ` +
+      "Raise MOBILE_CRF.",
   );
-}
-
-const outputs = [
-  ["MP4           ", MP4_OUT],
-  ["WebM          ", WEBM_OUT],
-  ["Poster        ", POSTER_OUT],
-  ["Desktop frames", DESKTOP_FRAMES_DIR],
-  ["Mobile frames ", MOBILE_FRAMES_DIR],
-];
-
-console.log("");
-console.log("Outputs:");
-for (const [label, target] of outputs) {
-  const size = statSync(target).isDirectory()
-    ? `${formatBytes(sumFileSizes(target, readdirSync(target).filter((f) => FRAME_FILE_RE.test(f))))}`
-    : formatBytes(statSync(target).size);
-  console.log(`  ✓ ${label}  ${toDisplayPath(target)}  (${size})`);
 }
 console.log("");

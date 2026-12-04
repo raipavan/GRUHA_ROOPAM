@@ -336,8 +336,10 @@ function clipFilter(shot) {
 
   return [
     `zoompan=z='${z}':x='${x}':y='${y}':d=${shot.frames}:s=${OUT_WIDTH}x${OUT_HEIGHT}:fps=${FPS}`,
-    "eq=contrast=1.04:saturation=1.03:brightness=0.01",
-    "unsharp=5:5:0.45:3:3:0.0",
+    // A slightly stronger contrast curve and a fine unsharp pass keep the
+    // photography crisp through the 30 fps master and the video re-encode.
+    "eq=contrast=1.06:saturation=1.04:brightness=0.012",
+    "unsharp=7:7:0.55:5:5:0.0",
     "format=yuv420p",
   ].join(",");
 }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectGallery from "@/components/projects/ProjectGallery";
-import { getProject, getProjects } from "@/lib/strapi";
+import { getProject, getProjects, getProjectsPage } from "@/lib/strapi";
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -34,10 +34,13 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const [project, projects, page] = await Promise.all([
+    getProject(slug),
+    getProjects(),
+    getProjectsPage(),
+  ]);
   if (!project) notFound();
 
-  const projects = await getProjects();
   const index = projects.findIndex((item) => item.slug === project.slug);
   const next = projects[(index + 1 + projects.length) % projects.length] ?? projects[0];
   const gallery = Array.from(new Set([project.cover, ...project.gallery]));
@@ -64,7 +67,7 @@ export default async function ProjectPage({
             href="/projects"
             className="text-[10px] uppercase tracking-[0.2em] text-ivory/80 transition-colors hover:text-ivory"
           >
-            ← All projects
+            {page.detailBackLabel}
           </Link>
           <p className="eyebrow-light mt-8">{project.category}</p>
           <h1 className="mt-3 max-w-4xl font-display text-5xl leading-[0.98] text-ivory md:text-7xl">
@@ -87,7 +90,7 @@ export default async function ProjectPage({
       <section className="bg-ivory py-16 md:py-24">
         <div className="container-x grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <p className="eyebrow">The brief</p>
+            <p className="eyebrow">{page.detailBriefEyebrow}</p>
             <h2 className="mt-5 font-display text-3xl leading-tight text-chocolate md:text-4xl">
               {project.summary}
             </h2>
@@ -126,7 +129,7 @@ export default async function ProjectPage({
           />
           <div className="absolute inset-0 bg-chocolate/55" />
           <div className="container-x absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="eyebrow-light">Next project</p>
+            <p className="eyebrow-light">{page.detailNextEyebrow}</p>
             <h2 className="mt-4 font-display text-4xl text-ivory md:text-6xl">{next.title}</h2>
             <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivory/75">
               {next.location} · {next.year}

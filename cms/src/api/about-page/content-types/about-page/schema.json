@@ -5,18 +5,33 @@
     "singularName": "about-page",
     "pluralName": "about-pages",
     "displayName": "About Page",
-    "description": ""
+    "description": "Studio story, mission, values, team headings, and About page SEO."
   },
   "options": {
     "draftAndPublish": true
   },
   "pluginOptions": {},
   "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "heroIntro": {
+      "type": "text"
+    },
+    "badgeText": {
+      "type": "string"
+    },
+    "storyEyebrow": {
+      "type": "string"
+    },
     "storyTitle": {
       "type": "string"
     },
     "story": {
       "type": "text"
+    },
+    "missionEyebrow": {
+      "type": "string"
     },
     "missionTitle": {
       "type": "string"
@@ -24,10 +39,47 @@
     "mission": {
       "type": "text"
     },
+    "primaryCtaLabel": {
+      "type": "string"
+    },
+    "primaryCtaHref": {
+      "type": "string",
+      "default": "/contact"
+    },
+    "secondaryCtaLabel": {
+      "type": "string"
+    },
+    "secondaryCtaHref": {
+      "type": "string",
+      "default": "/projects"
+    },
+    "valuesHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "peopleHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
     "values": {
       "type": "component",
       "repeatable": true,
       "component": "shared.value"
+    },
+    "storyImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
     }
   }
 }

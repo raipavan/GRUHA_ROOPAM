@@ -1,23 +1,123 @@
+import { luxSrc } from "./luxImages";
 import type {
   AboutContent,
+  ContactPageContent,
+  Faq,
+  Feature,
+  HeroStageCopy,
   HomeContent,
+  NumberedItem,
   ProcessStep,
   Project,
+  ProjectsPageContent,
   Service,
+  ServicesPageContent,
   SiteSettings,
   Testimonial,
 } from "./types";
 
+/**
+ * Default imagery. The lux_con renders are normalised into responsive WebP by
+ * `node scripts/prepare-images.mjs`; components consume the wider `LUX` map
+ * when they want a `srcSet`.
+ */
 export const IMG = {
-  villa: "/images/villa-dusk.jpg",
-  villa2: "/images/villa-2.jpg",
-  living: "/images/interior-living.jpg",
-  kitchen: "/images/interior-kitchen.jpg",
-  bedroom: "/images/interior-bedroom.jpg",
-  stair: "/images/interior-stair.jpg",
-  site: "/images/construction-site.jpg",
-  detail: "/images/interior-detail.jpg",
+  villa: luxSrc("home1"),
+  villa2: luxSrc("home2"),
+  living: luxSrc("interior4"),
+  kitchen: luxSrc("interior5"),
+  bedroom: luxSrc("interior6"),
+  stair: luxSrc("interior3"),
+  site: luxSrc("interior1"),
+  detail: luxSrc("interior2"),
 };
+
+export const seedHeroStages: HeroStageCopy[] = [
+  {
+    label: "Site",
+    kicker: "00 — SITE",
+    title: "A plot, and a question.",
+    body: "We read the land first — its levels, its light, and the way it already moves. Then we draw.",
+  },
+  {
+    label: "Foundation",
+    kicker: "01 — FOUNDATION",
+    title: "Good homes start below ground.",
+    body: "Soil tests, setting out, footings and plinth. The work no one photographs is the work everything rests on.",
+  },
+  {
+    label: "Structure",
+    kicker: "02 — STRUCTURE",
+    title: "Brick by brick, on a checked grid.",
+    body: "Laterite and wire-cut brick rise between an RCC frame — every course plumbed, every opening set where the light asks.",
+  },
+  {
+    label: "Shell",
+    kicker: "03 — SHELL",
+    title: "Timber, tile, and the first coat.",
+    body: "Hand-cut roof trusses, terracotta tiles and lime plaster close the house against the monsoon.",
+  },
+  {
+    label: "Finishing",
+    kicker: "04 — FINISHING",
+    title: "Carved wood and cool stone.",
+    body: "Granite steps, teak joinery and paint — the interior takes shape in the hands of carpenters and masons.",
+  },
+  {
+    label: "Home",
+    kicker: "05 — HOME",
+    title: "And finally, a home.",
+    body: "Lamps lit, brass polished, the courtyard filled with flowers. We hand over keys, not excuses.",
+  },
+];
+
+export const seedTrustPoints: Feature[] = [
+  {
+    title: "Transparent pricing",
+    body: "Line-item BOQs and staged payments. No hidden variations.",
+    icon: "pricing",
+  },
+  {
+    title: "Quality inspected",
+    body: "Checked at every stage by our own engineers, not a third party.",
+    icon: "quality",
+  },
+  {
+    title: "Delivered on schedule",
+    body: "A published stage plan, reviewed every single week.",
+    icon: "schedule",
+  },
+  {
+    title: "One accountable team",
+    body: "Architects, engineers and interiors under one roof.",
+    icon: "team",
+  },
+];
+
+export const seedMarqueeWords: string[] = ["Design", "Build", "Interior", "Handover", "Belong"];
+
+export const seedCraftItems: NumberedItem[] = [
+  {
+    number: "01",
+    title: "Structure before surface",
+    body: "Soil tests, engineered RCC frames and cured slabs. The parts you never see are the parts we inspect hardest.",
+  },
+  {
+    number: "02",
+    title: "Services that disappear",
+    body: "Concealed conduits, planned plumbing shafts and labelled switch circuits — so future repairs never mean breaking a wall.",
+  },
+  {
+    number: "03",
+    title: "Materials that age well",
+    body: "Natural stone, seasoned hardwood and low-VOC finishes chosen for how they wear in ten years, not how they photograph on day one.",
+  },
+  {
+    number: "04",
+    title: "A handover you can use",
+    body: "As-built drawings, warranty files and a walkthrough with the site team. You leave knowing how your home works.",
+  },
+];
 
 export const seedSettings: SiteSettings = {
   brandName: "GRIHA ROOPAM",
@@ -27,11 +127,79 @@ export const seedSettings: SiteSettings = {
   email: "hello@griharoopam.com",
   address: "Plot 42, Road No. 12, Banjara Hills",
   city: "Hyderabad, Telangana 500034",
+  hours: "Monday – Saturday, 9:30 – 18:30",
   instagram: "https://instagram.com/griharoopam",
   whatsapp: "https://wa.me/919000000000",
   mapEmbed: "https://maps.google.com/maps?q=Banjara%20Hills%20Hyderabad&t=&z=13&ie=UTF8&iwloc=&output=embed",
   footerNote: "Architecture, construction and interiors — under one roof.",
+  navLinks: [
+    { href: "/projects", label: "Projects", external: false },
+    { href: "/services", label: "Services", external: false },
+    { href: "/about", label: "About Us", external: false },
+    { href: "/contact", label: "Contact", external: false },
+  ],
+  navCtaLabel: "Let's talk",
+  navCtaHref: "/contact",
+  footerExploreLinks: [
+    { href: "/projects", label: "Projects", external: false },
+    { href: "/services", label: "Services", external: false },
+    { href: "/about", label: "About Us", external: false },
+    { href: "/contact", label: "Contact", external: false },
+  ],
+  footerServices: [
+    "Architecture & Design",
+    "Structural Construction",
+    "Interior Design",
+    "Turnkey Execution",
+  ],
+  footerHeadings: {
+    explore: "Explore",
+    services: "What we do",
+    contact: "Get in touch",
+  },
+  notFoundEyebrow: "404",
+  notFoundTitle: "This room doesn't exist yet.",
+  notFoundBody:
+    "The page you were looking for has moved or never made it off the drawing board.",
+  seo: {
+    metaTitle: "Griha Roopam — Design, Build, Belong",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+  },
 };
+
+export const seedFaqs: Faq[] = [
+  {
+    question: "What does a project cost?",
+    answer:
+      "Every project is priced from a line-by-line BOQ after we understand the site, the scope and the finish level. You approve the cost before work starts, and variations are quoted in writing — never added silently to the bill.",
+  },
+  {
+    question: "How long does a home take?",
+    answer:
+      "A typical 4,000–6,000 sq ft residence takes 12–16 months from design freeze to handover. We publish a stage-wise schedule at the start and review it every week, so you always know what is happening next.",
+  },
+  {
+    question: "Do you handle design and construction together?",
+    answer:
+      "Yes. Architects, engineers, interior designers and site supervisors sit in one team. That removes the gap between the drawing and the build, and gives you a single point of accountability.",
+  },
+  {
+    question: "Can you work with my existing architect?",
+    answer:
+      "Often, yes. We can execute drawings you already have, or provide independent project management that controls cost, quality and schedule while your consultant stays involved.",
+  },
+  {
+    question: "What areas do you build in?",
+    answer:
+      "We work across Hyderabad and the surrounding districts, with project offices in Banjara Hills. For larger commissions we travel within Telangana and Andhra Pradesh.",
+  },
+  {
+    question: "What happens after handover?",
+    answer:
+      "You get a documentation pack, a joint snag walk and a one-year workmanship warranty. Our team remains reachable for maintenance questions and the small adjustments every new home needs.",
+  },
+];
 
 export const seedHome: HomeContent = {
   eyebrow: "Architecture · Construction · Interiors",
@@ -40,13 +208,60 @@ export const seedHome: HomeContent = {
     "A design-and-build studio crafting considered residences, workspaces and interiors across Hyderabad.",
   ctaLabel: "Start your project",
   ctaHref: "/contact",
+  heroSecondaryCtaLabel: "Explore projects",
+  heroSecondaryCtaHref: "/projects",
   scrollHint: "Scroll to build",
+  heroStages: seedHeroStages,
+  introEyebrow: "The studio",
   introTitle: "From bare ground to a life well lived.",
   introBody:
     "We are a single team of architects, engineers and interior designers. That means one vision from the first sketch to the last switch plate — no handoffs, no diluted ideas, no surprises on site.",
+  trustPoints: seedTrustPoints,
+  marqueeWords: seedMarqueeWords,
+  interiorsEyebrow: "Inside",
   interiorsTitle: "Inside, the story continues.",
   interiorsBody:
     "Every room is drawn around the way you actually live — the light, the texture, the quiet corners. Our interiors team works alongside the structure team from day one, so nothing feels added on later.",
+  interiorsScrollHint: "Scroll to explore the rooms",
+  featuredHeading: {
+    eyebrow: "Selected work",
+    title: "Homes, studios and spaces we've handed over.",
+    linkLabel: "View all projects →",
+    linkHref: "/projects",
+  },
+  servicesHeading: {
+    eyebrow: "What we do",
+    title: "One team, from first sketch to last switch plate.",
+    linkLabel: "All services →",
+    linkHref: "/services",
+  },
+  processHeading: {
+    eyebrow: "How it works",
+    title: "A process you can actually follow.",
+  },
+  craftHeading: {
+    eyebrow: "The Griha standard",
+    title: "The details you only notice when they are missing.",
+    body: "A home is a thousand small decisions. We document each one, inspect it on site and hand it over with the evidence.",
+  },
+  craftTagline: "Built to be lived in",
+  craftItems: seedCraftItems,
+  testimonialsHeading: {
+    eyebrow: "In their words",
+    title: "The clients who send their friends.",
+  },
+  faqHeading: {
+    eyebrow: "Before you ask",
+    title: "The questions we hear most.",
+    body: "Still unsure about something? Call us — we would rather answer it now than on site.",
+  },
+  ctaHeading: {
+    eyebrow: "Start a project",
+    title: "Let's build something that lasts.",
+    body: "Tell us about your site, your budget and how you want to live. We'll tell you honestly what is possible.",
+    linkLabel: "Book a consultation",
+    linkHref: "/contact",
+  },
   stats: [
     { value: "120+", label: "Homes delivered" },
     { value: "18", label: "Years building" },
@@ -55,6 +270,12 @@ export const seedHome: HomeContent = {
   ],
   heroPoster: "/hero/hero-poster.jpg",
   heroVideo: "/hero/hero-build.mp4",
+  faqs: seedFaqs,
+  seo: {
+    metaTitle: "Griha Roopam — Design, Build, Belong",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+  },
 };
 
 export const seedProjects: Project[] = [
@@ -70,8 +291,8 @@ export const seedProjects: Project[] = [
     description:
       "The Courtyard House was conceived as a retreat from a busy street. Two linear blocks frame a planted court, pulling light and air deep into the plan. Exposed concrete is softened with teak screens, while a shallow reflecting pool cools the living spaces in summer. The interiors carry the same palette inside — lime plaster, oak, linen and brass — so the garden never feels far away.",
     highlights: ["Central landscaped court", "Exposed concrete & teak", "Passive cooling", "Turnkey interiors"],
-    cover: IMG.villa,
-    gallery: [IMG.villa, IMG.living, IMG.stair, IMG.bedroom],
+    cover: luxSrc("home1"),
+    gallery: [luxSrc("home1"), luxSrc("interior4"), luxSrc("interior6"), luxSrc("interior3")],
     featured: true,
     order: 1,
   },
@@ -86,8 +307,8 @@ export const seedProjects: Project[] = [
     description:
       "Terra Villa uses locally sourced stone, terracotta jaali screens and deep verandahs to keep the house cool without relying on air conditioning. The plan opens completely to the garden, with sliding teak doors that disappear into the walls. Interiors are deliberately quiet: textured walls, hand-finished floors and a kitchen designed around a long family table.",
     highlights: ["Terracotta screens", "Deep verandahs", "Local stone", "Pet-friendly garden"],
-    cover: IMG.villa2,
-    gallery: [IMG.villa2, IMG.kitchen, IMG.living],
+    cover: luxSrc("home2"),
+    gallery: [luxSrc("home2"), luxSrc("interior3"), luxSrc("interior7"), luxSrc("interior5")],
     featured: true,
     order: 2,
   },
@@ -102,8 +323,8 @@ export const seedProjects: Project[] = [
     description:
       "The brief was simple: make it feel like a deep breath. We removed heavy false ceilings, opened the kitchen to the living space and rebuilt the palette around stone, linen and warm wood. A double-height stair hall becomes the heart of the home, washed with light from a new skylight.",
     highlights: ["Full interior fit-out", "New skylight", "Custom joinery", "Art lighting"],
-    cover: IMG.living,
-    gallery: [IMG.living, IMG.kitchen, IMG.bedroom, IMG.stair],
+    cover: luxSrc("interior3"),
+    gallery: [luxSrc("interior3"), luxSrc("interior5"), luxSrc("interior6"), luxSrc("interior4")],
     featured: true,
     order: 3,
   },
@@ -118,8 +339,8 @@ export const seedProjects: Project[] = [
     description:
       "Meridian Works rethinks the Indian office floorplate. Instead of deep, sealed plates, the building steps around two planted courts, bringing daylight within eight metres of every desk. Materials are robust and honest — polished concrete, oak, powder-coated steel — and the interiors were delivered as a single turnkey package.",
     highlights: ["Two internal courts", "Daylight-led planning", "Turnkey delivery", "LEED-oriented services"],
-    cover: IMG.site,
-    gallery: [IMG.site, IMG.detail, IMG.kitchen],
+    cover: luxSrc("interior1"),
+    gallery: [luxSrc("interior1"), luxSrc("interior2"), luxSrc("interior5")],
     featured: false,
     order: 4,
   },
@@ -134,8 +355,8 @@ export const seedProjects: Project[] = [
     description:
       "On a tight plot, House of Light borrows space vertically. A sculptural stair brings daylight down through the centre of the plan, while the living room opens to a small, intensely planted garden. The material story is restrained: white plaster, pale oak and a single black steel line that ties the interiors together.",
     highlights: ["Top-lit stair", "Double-height living", "Compact urban plot", "Custom steelwork"],
-    cover: IMG.stair,
-    gallery: [IMG.stair, IMG.bedroom, IMG.living],
+    cover: luxSrc("interior2"),
+    gallery: [luxSrc("interior2"), luxSrc("interior4"), luxSrc("interior6")],
     featured: false,
     order: 5,
   },
@@ -150,8 +371,8 @@ export const seedProjects: Project[] = [
     description:
       "Studio Verde is a working studio rather than a showpiece. We kept the existing shell, added a long oak bench, a generous kitchen and a wall of plants that doubles as a divider. Acoustic panels are wrapped in linen, and every surface is chosen to age gracefully.",
     highlights: ["14-week delivery", "Acoustic linings", "Repurposed shell", "Bespoke oak joinery"],
-    cover: IMG.kitchen,
-    gallery: [IMG.kitchen, IMG.living, IMG.bedroom],
+    cover: luxSrc("interior6"),
+    gallery: [luxSrc("interior6"), luxSrc("interior5"), luxSrc("interior3")],
     featured: false,
     order: 6,
   },
@@ -165,7 +386,7 @@ export const seedServices: Service[] = [
     description:
       "We begin with how you want to live, not with a style. Site, light, climate and budget shape every decision, and you see the design develop through models, renders and material samples.",
     deliverables: ["Feasibility & site study", "Concept & schematic design", "3D visualisation", "Working drawings & approvals"],
-    image: IMG.villa,
+    image: luxSrc("home2"),
     order: 1,
   },
   {
@@ -175,7 +396,7 @@ export const seedServices: Service[] = [
     description:
       "Our construction team works from the same drawings as the design team, which removes the usual gaps between intent and execution. You get weekly site reports, transparent BOQs and a single point of contact.",
     deliverables: ["RCC & steel structure", "MEP coordination", "Quality & safety audits", "Weekly progress reporting"],
-    image: IMG.site,
+    image: luxSrc("interior1"),
     order: 2,
   },
   {
@@ -185,7 +406,7 @@ export const seedServices: Service[] = [
     description:
       "Interiors are where a house becomes a home. We design joinery, lighting, finishes and furniture as one composition, then execute it with the same team that built the shell.",
     deliverables: ["Space planning", "Material & lighting design", "Custom furniture", "Styling & handover"],
-    image: IMG.living,
+    image: luxSrc("interior3"),
     order: 3,
   },
   {
@@ -195,7 +416,7 @@ export const seedServices: Service[] = [
     description:
       "From demolition to the last cushion, we take responsibility for the entire project. Fixed scope, staged payments and a single schedule you can actually plan around.",
     deliverables: ["Single-point contract", "Procurement & logistics", "Site supervision", "Snag-free handover"],
-    image: IMG.kitchen,
+    image: luxSrc("interior5"),
     order: 4,
   },
   {
@@ -205,7 +426,7 @@ export const seedServices: Service[] = [
     description:
       "Sometimes the smartest move is to stay. We retrofit structure, services and interiors to make existing spaces safer, brighter and far more comfortable — without losing what makes them yours.",
     deliverables: ["Structural assessment", "Services upgrade", "Layout rework", "Finish renewal"],
-    image: IMG.bedroom,
+    image: luxSrc("interior6"),
     order: 5,
   },
   {
@@ -215,7 +436,7 @@ export const seedServices: Service[] = [
     description:
       "If you have drawings but need someone in your corner on site, our project managers control cost, quality and schedule while keeping every consultant aligned.",
     deliverables: ["Cost control", "Vendor coordination", "Schedule tracking", "Owner reporting"],
-    image: IMG.stair,
+    image: luxSrc("interior2"),
     order: 6,
   },
 ];
@@ -281,12 +502,30 @@ export const seedTestimonials: Testimonial[] = [
 ];
 
 export const seedAbout: AboutContent = {
+  eyebrow: "About us",
+  heroIntro: "Architecture, construction and interiors — under one roof.",
+  badgeText: "Hyderabad · Since 2007",
+  storyEyebrow: "Our story",
   storyTitle: "A studio built the way we build houses — patiently.",
+  storyImage: IMG.villa2,
   story:
     "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Hyderabad, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
+  missionEyebrow: "Our mission",
   missionTitle: "Good homes should outlive trends.",
   mission:
     "We design for the long term — materials that age well, plans that adapt as families grow, and details that are built to be maintained rather than replaced. Our measure of success is a client who calls us back for their next project, or sends a friend.",
+  primaryCtaLabel: "Start your project",
+  primaryCtaHref: "/contact",
+  secondaryCtaLabel: "See our work",
+  secondaryCtaHref: "/projects",
+  valuesHeading: {
+    eyebrow: "What we value",
+    title: "Four things we refuse to compromise.",
+  },
+  peopleHeading: {
+    eyebrow: "The people",
+    title: "Small by choice, senior by design.",
+  },
   values: [
     { title: "One team", description: "Architects, engineers and interior designers sit together from day one. No handoffs, no blame." },
     { title: "Honest cost", description: "Line-item BOQs, staged payments and no surprise variations. You always know where the money is." },
@@ -299,5 +538,64 @@ export const seedAbout: AboutContent = {
     { name: "Vikram Reddy", role: "Construction Director", bio: "Runs site operations, quality and safety across every Griha Roopam project." },
     { name: "Sneha Kulkarni", role: "Project Manager", bio: "Keeps schedules, budgets and clients aligned from first sketch to handover." },
   ],
+  seo: {
+    metaTitle: "About Us",
+    metaDescription:
+      "Griha Roopam is a design-and-build studio in Hyderabad. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+  },
 };
 
+export const seedProjectsPage: ProjectsPageContent = {
+  eyebrow: "Selected work",
+  title: "Projects we've handed over.",
+  intro:
+    "A small selection of homes, workspaces and interiors. Each one designed, built and finished by the same team.",
+  filterAllLabel: "All",
+  emptyMessage: "No projects in this category yet.",
+  detailBackLabel: "← All projects",
+  detailBriefEyebrow: "The brief",
+  detailNextEyebrow: "Next project",
+  seo: {
+    metaTitle: "Projects",
+    metaDescription:
+      "Selected residences, workspaces and interiors delivered by Griha Roopam across Hyderabad.",
+  },
+};
+
+export const seedServicesPage: ServicesPageContent = {
+  eyebrow: "What we do",
+  title: "One team, from first sketch to last switch plate.",
+  intro:
+    "Most projects fail in the gaps between architect, contractor and interior designer. We removed the gaps by keeping all three under one roof.",
+  bandTitle: "Not sure which service you need? Start with a conversation.",
+  bandButtonLabel: "Talk to the studio",
+  bandButtonHref: "/contact",
+  seo: {
+    metaTitle: "Services",
+    metaDescription:
+      "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
+  },
+};
+
+export const seedContactPage: ContactPageContent = {
+  eyebrow: "Contact",
+  title: "Tell us what you're imagining.",
+  intro:
+    "A site visit is free and there is no obligation. Bring your drawings, your questions, or just a rough idea — we will tell you honestly what is possible.",
+  formEyebrow: "Project enquiry",
+  formHeading: "Start with a conversation.",
+  projectTypeOptions: ["New home", "Interiors", "Commercial", "Renovation", "Something else"],
+  budgetOptions: ["To be discussed", "Under ₹50L", "₹50L – ₹1Cr", "₹1Cr – ₹3Cr", "₹3Cr+"],
+  submitLabel: "Send enquiry",
+  replyNote: "We reply within one working day",
+  successEyebrow: "Thank you",
+  successTitle: "Your note is with us.",
+  successBody:
+    "A member of the studio will get back to you within one working day. If it is urgent, call us directly — we answer our own phones.",
+  successResetLabel: "Send another enquiry →",
+  seo: {
+    metaTitle: "Contact",
+    metaDescription:
+      "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
+  },
+};

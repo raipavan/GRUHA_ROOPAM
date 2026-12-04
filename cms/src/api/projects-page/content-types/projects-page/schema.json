@@ -1,0 +1,45 @@
+{
+  "kind": "singleType",
+  "collectionName": "projects_pages",
+  "info": {
+    "singularName": "projects-page",
+    "pluralName": "projects-pages",
+    "displayName": "Projects Page",
+    "description": "Projects index header, filter labels, project detail labels, and SEO."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "intro": {
+      "type": "text"
+    },
+    "filterAllLabel": {
+      "type": "string"
+    },
+    "emptyMessage": {
+      "type": "string"
+    },
+    "detailBackLabel": {
+      "type": "string"
+    },
+    "detailBriefEyebrow": {
+      "type": "string"
+    },
+    "detailNextEyebrow": {
+      "type": "string"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

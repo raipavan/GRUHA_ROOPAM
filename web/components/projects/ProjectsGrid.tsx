@@ -7,7 +7,15 @@ import type { Project, ProjectCategory } from "@/lib/types";
 
 const filters: Array<"All" | ProjectCategory> = ["All", "Residential", "Commercial", "Interiors"];
 
-export default function ProjectsGrid({ projects }: { projects: Project[] }) {
+export default function ProjectsGrid({
+  projects,
+  filterAllLabel = "All",
+  emptyMessage = "No projects in this category yet.",
+}: {
+  projects: Project[];
+  filterAllLabel?: string;
+  emptyMessage?: string;
+}) {
   const [active, setActive] = useState<"All" | ProjectCategory>("All");
 
   const filtered = useMemo(
@@ -29,7 +37,7 @@ export default function ProjectsGrid({ projects }: { projects: Project[] }) {
                 : "border-line text-taupe-deep hover:border-chocolate hover:text-chocolate"
             }`}
           >
-            {filter}
+            {filter === "All" ? filterAllLabel : filter}
             <span className="ml-2 text-[9px] opacity-60">
               {filter === "All"
                 ? projects.length
@@ -86,7 +94,7 @@ export default function ProjectsGrid({ projects }: { projects: Project[] }) {
       </div>
 
       {filtered.length === 0 && (
-        <p className="mt-16 text-sm text-taupe-deep">No projects in this category yet.</p>
+        <p className="mt-16 text-sm text-taupe-deep">{emptyMessage}</p>
       )}
     </div>
   );

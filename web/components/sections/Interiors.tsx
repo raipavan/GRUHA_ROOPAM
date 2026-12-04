@@ -4,15 +4,20 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { luxSrcSetFromUrl } from "@/lib/luxImages";
 import type { Project } from "@/lib/types";
 
 export default function Interiors({
+  eyebrow,
   title,
   body,
+  scrollHint,
   projects,
 }: {
+  eyebrow: string;
   title: string;
   body: string;
+  scrollHint: string;
   projects: Project[];
 }) {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -69,7 +74,7 @@ export default function Interiors({
           <div>
             <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.22em] text-chocolate">
               <span className="h-1.5 w-1.5 rounded-full bg-olive" />
-              Inside
+              {eyebrow}
             </p>
             <h2 className="mt-5 max-w-xl font-display text-4xl leading-[1.02] text-chocolate md:text-6xl">
               {title}
@@ -91,14 +96,19 @@ export default function Interiors({
               <div className="relative overflow-hidden bg-chocolate/10">
                 <img
                   src={project.gallery[index % project.gallery.length] ?? project.cover}
+                  srcSet={luxSrcSetFromUrl(
+                    project.gallery[index % project.gallery.length] ?? project.cover,
+                  )}
+                  sizes="(min-width: 1280px) 27vw, (min-width: 1024px) 31vw, (min-width: 768px) 44vw, 76vw"
                   alt={`Interior of ${project.title}`}
                   loading="lazy"
                   className="aspect-[4/5] w-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-chocolate-deep/75 via-transparent to-transparent opacity-85" />
+                <div className="absolute inset-0 bg-gradient-to-t from-chocolate-deep/75 via-transparent to-transparent opacity-85 transition-opacity duration-500 group-hover:opacity-95" />
                 <span className="absolute left-4 top-4 text-[10px] uppercase tracking-[0.2em] text-ivory/90">
                   {String(index + 1).padStart(2, "0")} / {project.category}
                 </span>
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-gold transition-transform duration-700 ease-out group-hover:scale-x-100" />
                 <div className="absolute inset-x-4 bottom-4 flex items-end justify-between">
                   <div>
                     <p className="font-display text-2xl text-ivory">{project.title}</p>
@@ -117,7 +127,7 @@ export default function Interiors({
 
         <div className="container-x mt-6 hidden items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-chocolate/75 lg:flex">
           <span className="h-px w-10 bg-olive" />
-          Scroll to explore the rooms
+          {scrollHint}
         </div>
       </div>
     </section>

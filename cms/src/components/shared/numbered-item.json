@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_numbered_items",
+  "info": {
+    "displayName": "Numbered Item",
+    "icon": "bulletList"
+  },
+  "options": {},
+  "attributes": {
+    "number": {
+      "type": "string",
+      "required": true
+    },
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "body": {
+      "type": "text"
+    }
+  }
+}

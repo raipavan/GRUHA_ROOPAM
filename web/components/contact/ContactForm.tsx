@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import type { ContactPageContent } from "@/lib/types";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -10,13 +11,20 @@ const fieldClass =
 
 const labelClass = "text-[9px] uppercase tracking-[0.2em] text-taupe";
 
-export default function ContactForm() {
+export default function ContactForm({ copy }: { copy: ContactPageContent }) {
   const [status, setStatus] = useState<Status>("idle");
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const payload = Object.fromEntries(new FormData(form).entries());
+
+    // Honeypot trap for bots.
+    if (payload.website) {
+      setStatus("sent");
+      form.reset();
+      return;
+    }
 
     if (!payload.name || !payload.email || !payload.message) {
       setStatus("error");
@@ -54,18 +62,17 @@ export default function ContactForm() {
   if (status === "sent") {
     return (
       <div className="border border-chocolate/20 bg-sand/50 p-8 md:p-10">
-        <p className="eyebrow">Thank you</p>
-        <h3 className="mt-4 font-display text-3xl text-chocolate">Your note is with us.</h3>
+        <p className="eyebrow">{copy.successEyebrow}</p>
+        <h3 className="mt-4 font-display text-3xl text-chocolate">{copy.successTitle}</h3>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-taupe-deep">
-          A member of the studio will get back to you within one working day. If it is urgent,
-          call us directly — we answer our own phones.
+          {copy.successBody}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="mt-7 text-[10px] uppercase tracking-[0.18em] text-gold-deep hover:text-chocolate"
         >
-          Send another enquiry →
+          {copy.successResetLabel}
         </button>
       </div>
     );
@@ -73,6 +80,11 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-7">
+      <div className="hidden" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+
       <div className="grid gap-7 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="name">
@@ -100,24 +112,34 @@ export default function ContactForm() {
           <label className={labelClass} htmlFor="projectType">
             Project type
           </label>
-          <select id="projectType" name="projectType" defaultValue="New home" className={`${fieldClass} text-chocolate`}>
-            <option className="bg-ivory text-chocolate" value="New home">New home</option>
-            <option className="bg-ivory text-chocolate" value="Interiors">Interiors</option>
-            <option className="bg-ivory text-chocolate" value="Commercial">Commercial</option>
-            <option className="bg-ivory text-chocolate" value="Renovation">Renovation</option>
-            <option className="bg-ivory text-chocolate" value="Something else">Something else</option>
+          <select
+            id="projectType"
+            name="projectType"
+            defaultValue={copy.projectTypeOptions[0] ?? "New home"}
+            className={`${fieldClass} text-chocolate`}
+          >
+            {copy.projectTypeOptions.map((option) => (
+              <option key={option} className="bg-ivory text-chocolate" value={option}>
+                {option}
+              </option>
+            ))}
           </select>
         </div>
         <div>
           <label className={labelClass} htmlFor="budget">
             Approximate budget
           </label>
-          <select id="budget" name="budget" defaultValue="To be discussed" className={`${fieldClass} text-chocolate`}>
-            <option className="bg-ivory text-chocolate" value="To be discussed">To be discussed</option>
-            <option className="bg-ivory text-chocolate" value="Under ₹50L">Under ₹50L</option>
-            <option className="bg-ivory text-chocolate" value="₹50L – ₹1Cr">₹50L – ₹1Cr</option>
-            <option className="bg-ivory text-chocolate" value="₹1Cr – ₹3Cr">₹1Cr – ₹3Cr</option>
-            <option className="bg-ivory text-chocolate" value="₹3Cr+">₹3Cr+</option>
+          <select
+            id="budget"
+            name="budget"
+            defaultValue={copy.budgetOptions[0] ?? "To be discussed"}
+            className={`${fieldClass} text-chocolate`}
+          >
+            {copy.budgetOptions.map((option) => (
+              <option key={option} className="bg-ivory text-chocolate" value={option}>
+                {option}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -144,10 +166,10 @@ export default function ContactForm() {
 
       <div className="flex flex-wrap items-center gap-5 pt-2">
         <button type="submit" disabled={status === "sending"} className="btn-solid disabled:opacity-60">
-          {status === "sending" ? "Sending…" : "Send enquiry"}
+          {status === "sending" ? "Sending…" : copy.submitLabel}
         </button>
         <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">
-          We reply within one working day
+          {copy.replyNote}
         </p>
       </div>
     </form>

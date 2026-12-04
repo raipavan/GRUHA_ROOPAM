@@ -26,6 +26,12 @@ export default function SmoothScroll() {
     });
     lenisRef.current = lenis;
 
+    // Expose the instance in development so QA scripts can jump to an exact
+    // scroll position (Lenis owns the scroll loop, so window.scrollTo drifts).
+    if (process.env.NODE_ENV === "development") {
+      (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
+    }
+
     lenis.on("scroll", ScrollTrigger.update);
 
     let raf = 0;
@@ -59,6 +65,9 @@ export default function SmoothScroll() {
       document.removeEventListener("click", onAnchorClick);
       lenis.destroy();
       lenisRef.current = null;
+      if (process.env.NODE_ENV === "development") {
+        delete (window as unknown as { __lenis?: Lenis }).__lenis;
+      }
     };
   }, []);
 

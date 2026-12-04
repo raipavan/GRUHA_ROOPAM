@@ -1,22 +1,32 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   HERO_POSTER,
+  HERO_POSTER_MOBILE,
   HERO_SHOTS,
-  HERO_STAGES,
   HERO_VIDEO,
-  type HeroShot,
+  HERO_VIDEO_MOBILE,
+  heroStillSrc,
+  mergeHeroStages,
   stageIndexForProgress,
 } from "@/lib/heroFrames";
+import type { HomeContent } from "@/lib/types";
 
 const FINAL_STILL = HERO_SHOTS[HERO_SHOTS.length - 1].src;
+const FINAL_STILL_MOBILE = heroStillSrc(FINAL_STILL, true);
 
-const SCRUB_FACTOR = 0.085;
+/** Per-frame easing for the canvas fallback. */
+const FRAME_SCRUB_FACTOR = 0.085;
+/** Per-frame easing for the video scrub (slightly quicker so seeks keep up). */
+const VIDEO_SCRUB_FACTOR = 0.16;
 const SETTLE_EPSILON = 0.0002;
+/** Minimum gap between `currentTime` writes, in seconds. */
+const SEEK_STEP = 0.02;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -26,7 +36,7 @@ const smoothstep = (edge0: number, edge1: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
-const shotLocalT = (shot: HeroShot, progress: number) => {
+const shotLocalT = (shot: (typeof HERO_SHOTS)[number], progress: number) => {
   const span = Math.max(0.001, shot.end - shot.start);
   return clamp01((progress - shot.start) / span);
 };
@@ -39,66 +49,65 @@ function shotIndexForProgress(progress: number): number {
   return 0;
 }
 
-export default function ConstructionSequence({
-  poster = HERO_POSTER,
-  video = HERO_VIDEO,
+/**
+ * Safari/iOS historically render scroll-seeks on a paused video unevenly. The
+ * still sequence is a tiny payload (11 images) and perfectly smooth there.
+ */
+function shouldUseFrameFallback(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isSafari =
+    /Safari/i.test(ua) && !/Chrome|Chromium|Android|Edg|OPR|Firefox/i.test(ua);
+  return isIOS || isSafari;
+}
+
+/**
+ * Canvas fallback: draws the 11 high-resolution stills with the same zoom/pan
+ * treatment the master video was built from. Only rendered when video scrubbing
+ * is unavailable.
+ */
+function FrameSequence({
+  sectionRef,
+  onFirstFrame,
 }: {
-  poster?: string;
-  video?: string;
-} = {}) {
-  const sectionRef = useRef<HTMLElement | null>(null);
+  sectionRef: RefObject<HTMLElement | null>;
+  onFirstFrame: () => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const barRef = useRef<HTMLDivElement | null>(null);
-  const pctRef = useRef<HTMLSpanElement | null>(null);
-  const fadeRef = useRef<HTMLDivElement | null>(null);
-
-  const targetProgressRef = useRef(0);
-  const displayedProgressRef = useRef(0);
-
-  const [stage, setStage] = useState(0);
-  const [frameReady, setFrameReady] = useState(false);
-  const [stillsFailed, setStillsFailed] = useState(false);
-
-  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (reduced) return;
-
     const section = sectionRef.current;
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
-
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    gsap.registerPlugin(ScrollTrigger);
-
     const images = new Map<number, HTMLImageElement>();
     const pending = new Set<HTMLImageElement>();
-
-    let disposed = false;
-    let raf = 0;
+    // Phones get the 960 px stills: same picture, a third of the payload.
+    const useMobileStills = window.matchMedia("(max-width: 767px)").matches;
     let lastImage: HTMLImageElement | null = null;
     let drawnProgress = -1;
-    let shownStage = -1;
     let firstFrameDrawn = false;
-
-    setFrameReady(false);
-    setStillsFailed(false);
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    let disposed = false;
+    let raf = 0;
+    let target = 0;
+    let displayed = 0;
 
     const drawShot = (
       image: HTMLImageElement,
-      shot: HeroShot,
+      shot: (typeof HERO_SHOTS)[number],
       localT: number,
       alpha: number,
       width: number,
       height: number,
     ) => {
-      if (image.naturalWidth === 0 || image.naturalHeight === 0 || alpha <= 0) return;
-
       const zoom = shot.z0 + (shot.z1 - shot.z0) * localT;
-      const coverScale = Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
+      const coverScale =
+        Math.max(width / image.naturalWidth, height / image.naturalHeight) * zoom;
       const drawWidth = image.naturalWidth * coverScale;
       const drawHeight = image.naturalHeight * coverScale;
       const offsetX = (width - drawWidth) / 2 + shot.dx * width * localT;
@@ -116,7 +125,9 @@ export default function ConstructionSequence({
       const cssHeight = canvas.clientHeight;
       if (cssWidth === 0 || cssHeight === 0) return;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Cap at 1 on the fallback path: the stills are 1920 px wide, so a
+      // larger backing store only magnifies softness.
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.round(cssWidth * dpr));
       const height = Math.max(1, Math.round(cssHeight * dpr));
 
@@ -182,45 +193,19 @@ export default function ConstructionSequence({
 
       if (!firstFrameDrawn) {
         firstFrameDrawn = true;
-        setFrameReady(true);
+        onFirstFrame();
       }
-    };
-
-    const applyProgress = (progress: number) => {
-      const p = clamp01(progress);
-
-      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
-      if (pctRef.current) {
-        pctRef.current.textContent = String(Math.round(p * 100)).padStart(2, "0");
-      }
-      if (fadeRef.current) {
-        fadeRef.current.style.opacity = String(smoothstep(0.95, 1, p) * 0.55);
-      }
-
-      const nextStage = stageIndexForProgress(p);
-      if (nextStage !== shownStage) {
-        shownStage = nextStage;
-        setStage(nextStage);
-      }
-
-      drawProgress(p);
     };
 
     const tick = () => {
       raf = 0;
       if (disposed) return;
-
-      const target = targetProgressRef.current;
-      const displayed = displayedProgressRef.current;
       const delta = target - displayed;
-      const next = Math.abs(delta) <= SETTLE_EPSILON ? target : displayed + delta * SCRUB_FACTOR;
-
-      displayedProgressRef.current = next;
-      applyProgress(next);
-
-      if (Math.abs(target - next) > SETTLE_EPSILON) {
-        raf = requestAnimationFrame(tick);
-      }
+      const next =
+        Math.abs(delta) <= SETTLE_EPSILON ? target : displayed + delta * FRAME_SCRUB_FACTOR;
+      displayed = next;
+      drawProgress(next);
+      if (Math.abs(target - next) > SETTLE_EPSILON) raf = requestAnimationFrame(tick);
     };
 
     const requestTick = () => {
@@ -235,50 +220,44 @@ export default function ConstructionSequence({
         if (disposed) return;
         images.set(index, image);
         if (lastImage === null) lastImage = image;
-        const currentIdx = shotIndexForProgress(displayedProgressRef.current);
+        const currentIdx = shotIndexForProgress(displayed);
         if (index === 0 || Math.abs(index - currentIdx) <= 1 || !firstFrameDrawn) {
-          drawProgress(displayedProgressRef.current, true);
+          drawProgress(displayed, true);
         }
       };
       image.onerror = () => {
         pending.delete(image);
-        if (index === 0) setStillsFailed(true);
       };
       pending.add(image);
-      image.src = HERO_SHOTS[index].src;
+      image.src = heroStillSrc(HERO_SHOTS[index].src, useMobileStills);
     };
 
     loadShot(0);
-    for (let index = 1; index < HERO_SHOTS.length; index += 1) {
-      loadShot(index);
-    }
+    for (let index = 1; index < HERO_SHOTS.length; index += 1) loadShot(index);
 
+    gsap.registerPlugin(ScrollTrigger);
     const trigger = ScrollTrigger.create({
       trigger: section,
       start: "top top",
       end: "bottom bottom",
       invalidateOnRefresh: true,
       onUpdate: (self) => {
-        targetProgressRef.current = self.progress;
+        target = self.progress;
         requestTick();
       },
     });
 
-    targetProgressRef.current = trigger.progress;
-    displayedProgressRef.current = trigger.progress;
-    applyProgress(trigger.progress);
+    target = trigger.progress;
+    displayed = trigger.progress;
+    drawProgress(trigger.progress);
 
-    const refresh = () => ScrollTrigger.refresh();
-    const handleResize = () => drawProgress(displayedProgressRef.current, true);
-
-    window.addEventListener("load", refresh);
+    const handleResize = () => drawProgress(displayed, true);
     window.addEventListener("resize", handleResize);
 
     return () => {
       disposed = true;
       if (raf !== 0) cancelAnimationFrame(raf);
       trigger.kill();
-      window.removeEventListener("load", refresh);
       window.removeEventListener("resize", handleResize);
       pending.forEach((image) => {
         image.onload = null;
@@ -287,12 +266,228 @@ export default function ConstructionSequence({
       });
       pending.clear();
       images.clear();
-      lastImage = null;
+    };
+  }, [sectionRef, onFirstFrame]);
+
+  return <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />;
+}
+
+export default function ConstructionSequence({
+  home,
+  poster = HERO_POSTER,
+  video = HERO_VIDEO,
+  videoMobile = HERO_VIDEO_MOBILE,
+}: {
+  home: HomeContent;
+  poster?: string;
+  video?: string;
+  videoMobile?: string;
+}) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const pctRef = useRef<HTMLSpanElement | null>(null);
+  const fadeRef = useRef<HTMLDivElement | null>(null);
+  const progressHandlerRef = useRef<((progress: number) => void) | null>(null);
+  const targetProgressRef = useRef(0);
+
+  const reduced = useReducedMotion();
+  const [stage, setStage] = useState(0);
+  const [useFrames, setUseFrames] = useState(false);
+  const [mediaReady, setMediaReady] = useState(false);
+
+  // Decide the render path once, before the video effect runs.
+  useEffect(() => {
+    if (shouldUseFrameFallback()) setUseFrames(true);
+  }, []);
+
+  // Pick the desktop or mobile encode before the scrub effect seeks anything.
+  // The src is assigned imperatively so a phone never downloads the 1920 file.
+  useEffect(() => {
+    // Safari/iOS will switch to the stills canvas, so don't download a video
+    // that is about to be unmounted (it used to cost phones ~5 MB).
+    if (reduced || useFrames || shouldUseFrameFallback()) return;
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    const useMobile = window.matchMedia("(max-width: 767px)").matches;
+    const nextSrc = useMobile ? videoMobile : video;
+    videoEl.setAttribute(
+      "poster",
+      useMobile && poster === HERO_POSTER ? HERO_POSTER_MOBILE : poster,
+    );
+    if (videoEl.getAttribute("src") !== nextSrc) {
+      videoEl.src = nextSrc;
+      videoEl.load();
+    }
+  }, [reduced, useFrames, video, videoMobile]);
+
+  // Scroll progress drives the HUD, captions and whichever renderer is active.
+  useEffect(() => {
+    if (reduced) return;
+    const section = sectionRef.current;
+    if (!section) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: "top top",
+      end: "bottom bottom",
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        const progress = self.progress;
+        targetProgressRef.current = progress;
+
+        if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+        if (pctRef.current) {
+          pctRef.current.textContent = String(Math.round(progress * 100)).padStart(2, "0");
+        }
+        if (fadeRef.current) {
+          fadeRef.current.style.opacity = String(smoothstep(0.95, 1, progress) * 0.24);
+        }
+
+        setStage((current) => {
+          const next = stageIndexForProgress(progress);
+          return current === next ? current : next;
+        });
+
+        progressHandlerRef.current?.(progress);
+      },
+    });
+
+    targetProgressRef.current = trigger.progress;
+    if (pctRef.current) {
+      pctRef.current.textContent = String(Math.round(trigger.progress * 100)).padStart(2, "0");
+    }
+    progressHandlerRef.current?.(trigger.progress);
+
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+
+    return () => {
+      trigger.kill();
+      window.removeEventListener("load", refresh);
     };
   }, [reduced]);
 
+  // Video scrub: seek a single 1920x1080 file instead of drawing 150 frames.
+  useEffect(() => {
+    if (reduced || useFrames) return;
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+
+    let disposed = false;
+    let raf = 0;
+    let duration = 10;
+    let target = targetProgressRef.current;
+    let current = target;
+
+    const syncDuration = () => {
+      if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        duration = videoEl.duration;
+      }
+    };
+    syncDuration();
+
+    let lastRequested = Number.NaN;
+
+    const tick = () => {
+      raf = 0;
+      if (disposed) return;
+
+      const delta = target - current;
+      // Scrollbar/keyboard jumps can move several seconds at once. Easing those
+      // would queue dozens of decodes, so snap to the target and seek once.
+      if (Math.abs(delta) > 0.12) current = target;
+      else if (Math.abs(delta) <= SETTLE_EPSILON) current = target;
+      else current += delta * VIDEO_SCRUB_FACTOR;
+
+      const time = Math.min(duration - 0.02, Math.max(0, current * duration));
+      if (
+        !videoEl.seeking &&
+        (!Number.isFinite(lastRequested) || Math.abs(time - lastRequested) > SEEK_STEP)
+      ) {
+        try {
+          videoEl.currentTime = time;
+          lastRequested = time;
+        } catch {
+          /* seeking can throw before metadata is ready; the next tick retries */
+        }
+      }
+
+      // Keep ticking until the eased value has settled *and* the final seek has
+      // been requested and decoded. A long jump can settle the lerp while the
+      // last seek is still in flight; stopping then left the video far behind.
+      const finalTime = Math.min(duration - 0.02, Math.max(0, target * duration));
+      const settled =
+        Math.abs(target - current) <= SETTLE_EPSILON &&
+        !videoEl.seeking &&
+        Math.abs(lastRequested - finalTime) <= SEEK_STEP * 1.5;
+      if (!settled) raf = requestAnimationFrame(tick);
+    };
+
+    const requestTick = () => {
+      if (!disposed && raf === 0) raf = requestAnimationFrame(tick);
+    };
+
+    const onProgress = (progress: number) => {
+      target = progress;
+      requestTick();
+    };
+    progressHandlerRef.current = onProgress;
+
+    // Re-sync once metadata lands: the duration is known and a fresh seek can
+    // paint the opening frame even before the user scrolls.
+    const onLoaded = () => {
+      syncDuration();
+      current = target;
+      requestTick();
+    };
+    videoEl.addEventListener("loadedmetadata", onLoaded);
+
+    const markReady = () => setMediaReady(true);
+    videoEl.addEventListener("seeked", markReady);
+    videoEl.addEventListener("loadeddata", markReady);
+
+    // Nudge the decoder so the opening frame paints before any scrolling.
+    try {
+      videoEl.currentTime = 0.001;
+    } catch {
+      /* ignore */
+    }
+    requestTick();
+
+    // If the video cannot produce a frame (codec, network, autoplay policy),
+    // switch to the still sequence rather than leaving a frozen poster.
+    const failTimer = window.setTimeout(() => {
+      if (videoEl.readyState < 2) setUseFrames(true);
+    }, 9000);
+
+    return () => {
+      disposed = true;
+      if (raf !== 0) cancelAnimationFrame(raf);
+      window.clearTimeout(failTimer);
+      if (progressHandlerRef.current === onProgress) progressHandlerRef.current = null;
+      videoEl.removeEventListener("seeked", markReady);
+      videoEl.removeEventListener("loadeddata", markReady);
+      videoEl.removeEventListener("loadedmetadata", onLoaded);
+    };
+  }, [reduced, useFrames]);
+
+  const stages = mergeHeroStages(home.heroStages);
+  const activeStage = stages[stage] ?? stages[0];
+  const isIntro = stage === 0;
+  const showCtas = isIntro || stage === stages.length - 1;
+
+  const cardKicker = isIntro ? home.eyebrow : activeStage.kicker;
+  const cardTitle = isIntro ? home.title : activeStage.title;
+  const cardBody = isIntro ? home.subtitle : activeStage.body;
+
+  const secondaryLabel = home.heroSecondaryCtaLabel || "Explore projects";
+  const secondaryHref = home.heroSecondaryCtaHref || "/projects";
+
   if (reduced) {
-    const finalStage = HERO_STAGES[HERO_STAGES.length - 1];
+    const finalStage = stages[stages.length - 1];
 
     return (
       <section
@@ -302,33 +497,44 @@ export default function ConstructionSequence({
         <h1 className="sr-only">
           Griha Roopam — architecture, construction and interiors in Hyderabad
         </h1>
-        <img
-          src={FINAL_STILL}
-          alt="A completed Griha Roopam residence"
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover"
-          onError={(event) => {
-            const image = event.currentTarget;
-            if (!image.src.endsWith(poster)) image.src = poster;
-          }}
-        />
+        <picture className="absolute inset-0">
+          <source media="(max-width: 767px)" srcSet={FINAL_STILL_MOBILE} />
+          <img
+            src={FINAL_STILL}
+            alt="A completed Griha Roopam residence"
+            fetchPriority="high"
+            className="h-full w-full object-cover"
+            onError={(event) => {
+              const image = event.currentTarget;
+              if (!image.src.endsWith(poster)) image.src = poster;
+            }}
+          />
+        </picture>
 
         <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#1B0D0C]/75 via-[#2C1614]/30 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#1B0D0C]/90 via-[#2C1614]/50 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(27,13,12,0.82)_0%,rgba(44,22,20,0.42)_38%,transparent_68%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#1B0D0C]/92 via-[#2C1614]/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(20,9,8,0.8)_0%,rgba(44,22,20,0.3)_42%,transparent_70%)]" />
 
         <div className="container-x relative z-10">
-          <div className="pointer-events-auto max-w-xl rounded-2xl border border-gold/30 border-l-2 border-l-gold bg-[#241110]/72 px-6 py-6 shadow-[0_18px_48px_rgba(18,8,7,0.55)] backdrop-blur-md md:px-8 md:py-7">
-            <p className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-chocolate/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-bright">
+          <div className="pointer-events-auto max-w-xl rounded-2xl border border-gold/35 border-l-2 border-l-gold bg-[#1B0D0C]/90 px-6 py-6 shadow-[0_18px_48px_rgba(18,8,7,0.5)] md:px-8 md:py-7">
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-chocolate/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-bright">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               {finalStage.kicker}
             </p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-[1.02] text-[#FFFDF9] [text-shadow:0_2px_16px_rgba(18,8,7,0.8)] md:text-6xl">
+            <h2 className="mt-4 font-display text-4xl font-medium leading-[1.02] text-[#FFFDF9] [text-shadow:0_1px_2px_rgba(18,8,7,0.6)] md:text-6xl">
               {finalStage.title}
             </h2>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-ivory/95 md:text-base">
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ivory md:text-base">
               {finalStage.body}
             </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href={home.ctaHref || "/contact"} className="btn-solid-light">
+                {home.ctaLabel || "Start your project"}
+              </Link>
+              <Link href={secondaryHref} className="btn-ghost-light">
+                {secondaryLabel}
+              </Link>
+            </div>
           </div>
           <div className="mt-8 h-[3px] w-full max-w-md bg-ivory/20">
             <div className="h-[3px] w-full bg-gold shadow-[0_0_12px_rgba(205,146,74,0.8)]" />
@@ -341,8 +547,6 @@ export default function ConstructionSequence({
     );
   }
 
-  const activeStage = HERO_STAGES[stage] ?? HERO_STAGES[0];
-
   return (
     <section
       ref={sectionRef}
@@ -353,80 +557,95 @@ export default function ConstructionSequence({
         Griha Roopam — architecture, construction and interiors in Hyderabad
       </h1>
       <div className="sticky top-0 h-screen overflow-hidden bg-chocolate-deep">
-        <img
-          src={poster}
-          alt=""
-          aria-hidden="true"
-          fetchPriority="high"
-          loading="eager"
-          draggable={false}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-            frameReady ? "opacity-0" : "opacity-100"
-          }`}
-        />
-
-        {!frameReady && stillsFailed ? (
-          <video
-            src={video}
-            poster={poster}
-            autoPlay
-            muted
-            loop
-            playsInline
+        <picture className="absolute inset-0">
+          {poster === HERO_POSTER ? (
+            <source media="(max-width: 767px)" srcSet={HERO_POSTER_MOBILE} />
+          ) : null}
+          <img
+            src={poster}
+            alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
+            fetchPriority="high"
+            loading="eager"
+            draggable={false}
+            className={`h-full w-full object-cover transition-opacity duration-700 ${
+              mediaReady ? "opacity-0" : "animate-hero-breathe opacity-100"
+            }`}
           />
-        ) : null}
+        </picture>
 
-        <canvas
-          ref={canvasRef}
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full"
-        />
+        {!useFrames ? (
+          <video
+            ref={videoRef}
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+            disablePictureInPicture
+            onError={() => setUseFrames(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+              mediaReady ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ) : (
+          <FrameSequence sectionRef={sectionRef} onFirstFrame={() => setMediaReady(true)} />
+        )}
 
-        {/* legibility gradients */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#1B0D0C]/75 via-[#2C1614]/30 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#1B0D0C]/90 via-[#2C1614]/50 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(27,13,12,0.82)_0%,rgba(44,22,20,0.42)_38%,transparent_68%)]" />
+        {/* legibility gradients — keep the photograph clear, darken only where text sits */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#1B0D0C]/70 via-[#2C1614]/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] bg-gradient-to-t from-[#1B0D0C]/92 via-[#2C1614]/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(20,9,8,0.78)_0%,rgba(44,22,20,0.28)_42%,transparent_70%)]" />
 
         {/* copy overlay */}
         <div className="pointer-events-none absolute inset-0 z-20">
           <div className="container-x flex h-full flex-col justify-end pb-24 pt-28 md:pb-28">
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeStage.id}
+                key={isIntro ? "intro" : activeStage.id}
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto max-w-xl rounded-2xl border border-gold/30 border-l-2 border-l-gold bg-[#241110]/72 px-6 py-6 shadow-[0_18px_48px_rgba(18,8,7,0.55)] backdrop-blur-md md:px-8 md:py-7"
+                className="pointer-events-auto max-w-xl rounded-2xl border border-gold/35 border-l-2 border-l-gold bg-[#1B0D0C]/90 px-6 py-6 shadow-[0_18px_48px_rgba(18,8,7,0.5)] md:px-8 md:py-7"
               >
-                <p className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-chocolate/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-bright">
+                <p className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-chocolate/90 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-bright">
                   <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                  {activeStage.kicker}
+                  {cardKicker}
                 </p>
-                <h2 className="mt-4 font-display text-4xl font-medium leading-[1.02] text-[#FFFDF9] [text-shadow:0_2px_16px_rgba(18,8,7,0.8)] md:text-6xl">
-                  {activeStage.title}
+                <h2 className="mt-4 font-display text-4xl font-medium leading-[1.02] text-[#FFFDF9] [text-shadow:0_1px_2px_rgba(18,8,7,0.6)] md:text-6xl">
+                  {cardTitle}
                 </h2>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-ivory/95 md:text-base">
-                  {activeStage.body}
+                <p className="mt-4 max-w-md text-[15px] leading-relaxed text-ivory md:text-base">
+                  {cardBody}
                 </p>
+
+                {showCtas ? (
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Link href={home.ctaHref || "/contact"} className="btn-solid-light">
+                      {home.ctaLabel || "Start your project"}
+                    </Link>
+                    <Link href={secondaryHref} className="btn-ghost-light">
+                      {secondaryLabel}
+                    </Link>
+                  </div>
+                ) : null}
               </motion.div>
             </AnimatePresence>
           </div>
         </div>
 
         {/* progress rail */}
-        <div className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#1B0D0C]/90 via-[#1B0D0C]/65 to-transparent pt-5">
+        <div className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#1B0D0C]/92 via-[#1B0D0C]/65 to-transparent pt-5">
           <div className="container-x flex items-end justify-between gap-6 pb-5">
             <div className="hidden items-center gap-3 md:flex lg:gap-4">
-              {HERO_STAGES.map((item, index) => (
+              {stages.map((item, index) => (
                 <span
                   key={item.id}
                   className={`text-[10px] uppercase tracking-[0.18em] transition-all duration-500 ${
                     stage === index
                       ? "rounded-full border border-gold/55 bg-gold/20 px-2.5 py-1 font-semibold text-gold-bright"
-                      : "px-1 py-1 text-ivory/75"
+                      : "px-1 py-1 text-ivory/80"
                   }`}
                 >
                   <span className="mr-2 tabular-nums">{item.number}</span>
@@ -435,22 +654,22 @@ export default function ConstructionSequence({
               ))}
             </div>
             <div className="flex items-center gap-3 text-[10px] uppercase tracking-[0.2em]">
-              <span className="font-medium text-ivory/90">Scroll to build</span>
+              <span className="font-medium text-ivory/90">{home.scrollHint || "Scroll to build"}</span>
               <span className="font-semibold tabular-nums text-gold-bright">
-                <span ref={pctRef}>00</span>%
+                <span ref={pctRef} />%
               </span>
             </div>
           </div>
           <div className="h-[3px] w-full bg-ivory/20">
             <div
               ref={barRef}
-              className="h-[3px] origin-left bg-gold shadow-[0_0_12px_rgba(205,146,74,0.8)]"
+              className="h-[3px] origin-left bg-gold shadow-[0_0_12px_rgba(205,146,74,0.8)] will-change-transform"
               style={{ transform: "scaleX(0)" }}
             />
           </div>
         </div>
 
-        <div ref={fadeRef} className="pointer-events-none absolute inset-0 z-40 bg-ivory opacity-0" />
+        <div ref={fadeRef} className="pointer-events-none absolute inset-0 z-10 bg-ivory opacity-0" />
       </div>
     </section>
   );

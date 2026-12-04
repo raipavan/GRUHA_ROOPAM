@@ -5,7 +5,7 @@
     "singularName": "homepage",
     "pluralName": "homepages",
     "displayName": "Homepage",
-    "description": ""
+    "description": "Hero copy, construction stages, trust strip, marquee, section headings, craft items, stats, and FAQs."
   },
   "options": {
     "draftAndPublish": true
@@ -28,7 +28,22 @@
       "type": "string",
       "default": "/contact"
     },
+    "heroSecondaryCtaLabel": {
+      "type": "string"
+    },
+    "heroSecondaryCtaHref": {
+      "type": "string",
+      "default": "/projects"
+    },
     "scrollHint": {
+      "type": "string"
+    },
+    "heroStages": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.hero-stage"
+    },
+    "introEyebrow": {
       "type": "string"
     },
     "introTitle": {
@@ -37,28 +52,107 @@
     "introBody": {
       "type": "text"
     },
+    "trustPoints": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.feature"
+    },
+    "marqueeWords": {
+      "type": "json"
+    },
+    "interiorsEyebrow": {
+      "type": "string"
+    },
     "interiorsTitle": {
       "type": "string"
     },
     "interiorsBody": {
       "type": "text"
     },
+    "interiorsScrollHint": {
+      "type": "string"
+    },
+    "featuredHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "servicesHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "processHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "craftHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "craftTagline": {
+      "type": "string"
+    },
+    "craftItems": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.numbered-item"
+    },
+    "testimonialsHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "faqHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "ctaHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "ctaImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
     "stats": {
       "type": "component",
       "repeatable": true,
       "component": "shared.stat"
     },
+    "faqs": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.faq"
+    },
     "heroPoster": {
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "heroVideo": {
       "type": "media",
       "multiple": false,
       "required": false,
-      "allowedTypes": ["videos"]
+      "allowedTypes": [
+        "videos"
+      ]
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
     }
   }
 }

@@ -1,0 +1,60 @@
+{
+  "kind": "singleType",
+  "collectionName": "contact_pages",
+  "info": {
+    "singularName": "contact-page",
+    "pluralName": "contact-pages",
+    "displayName": "Contact Page",
+    "description": "Contact page header, enquiry form headings, dropdown options, confirmation copy, and SEO."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "intro": {
+      "type": "text"
+    },
+    "formEyebrow": {
+      "type": "string"
+    },
+    "formHeading": {
+      "type": "string"
+    },
+    "projectTypeOptions": {
+      "type": "json"
+    },
+    "budgetOptions": {
+      "type": "json"
+    },
+    "submitLabel": {
+      "type": "string"
+    },
+    "replyNote": {
+      "type": "string"
+    },
+    "successEyebrow": {
+      "type": "string"
+    },
+    "successTitle": {
+      "type": "string"
+    },
+    "successBody": {
+      "type": "text"
+    },
+    "successResetLabel": {
+      "type": "string"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}
