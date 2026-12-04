@@ -30,6 +30,10 @@ import type {
   TeamMember,
   Testimonial,
 } from "./types";
+import { seedLuxeHome, seedSpaces } from "./seedLuxe";
+import type { LuxeHomeContent, Space, SpaceSpec } from "./spaceTypes";
+import { hdPicture, seedShowcase, type Picture, type ShowcaseContent, type ShowcaseItem } from "./showcase";
+import type { HDKey } from "./hdImages";
 
 const STRAPI_URL = (process.env.STRAPI_URL ?? "http://localhost:1337").replace(/\/$/, "");
 const STRAPI_TOKEN = process.env.STRAPI_TOKEN;
@@ -37,7 +41,44 @@ const STRICT = process.env.STRAPI_REQUIRED === "true";
 
 const revalidate = Number(process.env.STRAPI_REVALIDATE ?? 60);
 
+/**
+ * Cheap TCP probe so an offline CMS never produces a failed `fetch` (which
+ * Next.js surfaces as a console error). When it is down, every getter quietly
+ * returns the bundled seed content. Cached briefly so a page render probes once.
+ * Skipped when STRAPI_REQUIRED is set: then a missing CMS must fail loudly.
+ */
+let probe: { at: number; ok: Promise<boolean> } | null = null;
+const PROBE_TTL_MS = 5000;
+
+function cmsReachable(): Promise<boolean> {
+  if (STRICT) return Promise.resolve(true);
+  const now = Date.now();
+  if (probe && now - probe.at < PROBE_TTL_MS) return probe.ok;
+  const ok = (async () => {
+    try {
+      const { connect } = await import("node:net");
+      const url = new URL(STRAPI_URL);
+      const port = Number(url.port) || (url.protocol === "https:" ? 443 : 80);
+      return await new Promise<boolean>((resolve) => {
+        const socket = connect({ host: url.hostname, port });
+        const done = (value: boolean) => {
+          socket.destroy();
+          resolve(value);
+        };
+        socket.setTimeout(1200, () => done(false));
+        socket.once("connect", () => done(true));
+        socket.once("error", () => done(false));
+      });
+    } catch {
+      return false;
+    }
+  })();
+  probe = { at: now, ok };
+  return ok;
+}
+
 async function api<T>(path: string): Promise<T | null> {
+  if (!(await cmsReachable())) return null;
   try {
     const response = await fetch(`${STRAPI_URL}/api/${path}`, {
       headers: STRAPI_TOKEN ? { Authorization: `Bearer ${STRAPI_TOKEN}` } : {},
@@ -407,4 +448,192 @@ export async function getTeam(): Promise<TeamMember[]> {
     bio: row.bio ?? seedAbout.team[index]?.bio ?? "",
     photo: mediaUrl(row.photo) ?? seedAbout.team[index]?.photo,
   }));
+}
+
+/* ------------------------------------------------------------------------ */
+/* Luxe redesign: villa spaces + homepage section copy                       */
+/* ------------------------------------------------------------------------ */
+
+function mapSpace(row: AnyRecord, index: number): Space {
+  const fallback = seedSpaces.find((space) => space.slug === row.slug) ?? seedSpaces[index] ?? seedSpaces[0];
+  const materials: SpaceSpec[] = Array.isArray(row.materials)
+    ? row.materials
+        .filter((item: AnyRecord) => item?.label && item?.value)
+        .map((item: AnyRecord) => ({ label: String(item.label), value: String(item.value) }))
+    : [];
+  const tags = Array.isArray(row.tags) ? row.tags.map(String).filter(Boolean) : [];
+  return {
+    slug: row.slug ?? fallback.slug,
+    title: row.title || fallback.title,
+    shortTitle: row.shortTitle || fallback.shortTitle,
+    tier: row.tier === "flagship" || row.tier === "lifestyle" ? row.tier : fallback.tier,
+    order: typeof row.order === "number" ? row.order : fallback.order,
+    image: mediaUrl(row.image) ?? fallback.image,
+    alt: row.alt || fallback.alt,
+    tagline: row.tagline || fallback.tagline,
+    body: row.body || fallback.body,
+    areaSqft: Number(row.areaSqft) || fallback.areaSqft,
+    dimensions: row.dimensions || fallback.dimensions,
+    materials: materials.length ? materials : fallback.materials,
+    tags: tags.length ? tags : fallback.tags,
+    planX: row.planX != null ? Number(row.planX) : fallback.planX,
+    planY: row.planY != null ? Number(row.planY) : fallback.planY,
+    projectSlug: row.projectSlug || fallback.projectSlug,
+  };
+}
+
+export async function getSpaces(): Promise<Space[]> {
+  const payload = await api<{ data: AnyRecord[] }>(
+    "spaces?populate[image]=true&populate[materials]=true&sort=order:asc&pagination[pageSize]=50",
+  );
+  const rows = payload?.data;
+  if (!rows?.length) return [...seedSpaces].sort((a, b) => a.order - b.order);
+  return rows.map(mapSpace).sort((a, b) => a.order - b.order);
+}
+
+export async function getLuxeHome(): Promise<LuxeHomeContent> {
+  const payload = await api<{ data: AnyRecord | null }>(
+    `homepage?${buildPopulate(["flagshipHeading", "lifestyleHeading", "blueprintHeading", "visionPoints"], false)}`,
+  );
+  const data = payload?.data;
+  if (!data) return seedLuxeHome;
+  const merged = mergeFilled(seedLuxeHome, data);
+  merged.flagshipHeading = mapHeading(seedLuxeHome.flagshipHeading, data.flagshipHeading);
+  merged.lifestyleHeading = mapHeading(seedLuxeHome.lifestyleHeading, data.lifestyleHeading);
+  merged.blueprintHeading = mapHeading(seedLuxeHome.blueprintHeading, data.blueprintHeading);
+  const points = Array.isArray(data.visionPoints)
+    ? data.visionPoints
+        .filter((item: AnyRecord) => item?.value && item?.label)
+        .map((item: AnyRecord) => ({ label: String(item.label), value: String(item.value) }))
+    : [];
+  merged.visionPoints = points.length ? points : seedLuxeHome.visionPoints;
+  return merged;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Showcase redesign: cinema hero, disciplines, work rail, collage, stack   */
+/* ------------------------------------------------------------------------ */
+
+/** Builds a picture from a Strapi media field, with a srcset from its formats. */
+function mapPicture(media: any, fallback: Picture, alt?: string): Picture {
+  const src = mediaUrl(media);
+  if (!src) return alt ? { ...fallback, alt } : fallback;
+  const node = media?.url ? media : media?.data?.attributes ?? media?.data;
+  const absolute = (url: string) => (url.startsWith("http") ? url : `${STRAPI_URL}${url}`);
+  const formats: AnyRecord = node?.formats ?? {};
+  const candidates = Object.values(formats)
+    .filter((format: any) => format?.url && format?.width)
+    .map((format: any) => `${absolute(format.url)} ${format.width}w`);
+  if (node?.width) candidates.push(`${src} ${node.width}w`);
+  const width = Number(node?.width) || 0;
+  const height = Number(node?.height) || 0;
+  return {
+    src,
+    srcSet: candidates.length > 1 ? candidates.join(", ") : undefined,
+    alt: alt || node?.alternativeText || fallback.alt,
+    portrait: width && height ? height > width : fallback.portrait,
+  };
+}
+
+function mapShowcaseItems(fallback: ShowcaseItem[], raw: unknown): ShowcaseItem[] {
+  if (!Array.isArray(raw) || raw.length === 0) return fallback;
+  const rows = raw.filter((row: AnyRecord) => row?.title);
+  if (!rows.length) return fallback;
+  return rows.map((row: AnyRecord, index: number) => {
+    const base = fallback[index % fallback.length];
+    return {
+      title: row.title,
+      place: row.place ?? "",
+      category: row.category ?? base.category,
+      year: row.year ?? "",
+      area: row.area ?? "",
+      href: row.href || base.href,
+      picture: mapPicture(row.image, base.picture, row.alt),
+    };
+  });
+}
+
+function mapSpecs(raw: unknown): { label: string; value: string }[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((spec: AnyRecord) => spec?.label && spec?.value)
+    .map((spec: AnyRecord) => ({ label: String(spec.label), value: String(spec.value) }));
+}
+
+export async function getShowcase(): Promise<ShowcaseContent> {
+  const params = new URLSearchParams();
+  for (const key of ["disciplinesHeading", "workHeading", "buildHeading"]) params.append(`populate[${key}]`, "true");
+  for (const key of ["heroSlides", "workItems", "sanctuaryTiles"]) params.append(`populate[${key}][populate][image]`, "true");
+  params.append("populate[disciplines][populate][image]", "true");
+  params.append("populate[disciplines][populate][insetImage]", "true");
+  params.append("populate[buildSteps][populate][image]", "true");
+  params.append("populate[buildSteps][populate][specs]", "true");
+  const payload = await api<{ data: AnyRecord | null }>(`homepage?${params.toString()}`);
+  const data = payload?.data;
+  if (!data) return seedShowcase;
+
+  const merged = mergeFilled(seedShowcase, data);
+  merged.heroSlides = mapShowcaseItems(seedShowcase.heroSlides, data.heroSlides);
+  merged.workItems = mapShowcaseItems(seedShowcase.workItems, data.workItems);
+  merged.sanctuaryTiles = mapShowcaseItems(seedShowcase.sanctuaryTiles, data.sanctuaryTiles);
+  merged.workCategories = mapStringList(seedShowcase.workCategories, data.workCategories);
+  merged.disciplinesHeading = mapHeading(seedShowcase.disciplinesHeading, data.disciplinesHeading);
+  merged.workHeading = mapHeading(seedShowcase.workHeading, data.workHeading);
+  merged.buildHeading = mapHeading(seedShowcase.buildHeading, data.buildHeading);
+  merged.disciplines = seedShowcase.disciplines;
+  merged.buildSteps = seedShowcase.buildSteps;
+
+  if (Array.isArray(data.disciplines) && data.disciplines.some((row: AnyRecord) => row?.title)) {
+    merged.disciplines = data.disciplines
+      .filter((row: AnyRecord) => row?.title)
+      .map((row: AnyRecord, index: number) => {
+        const base = seedShowcase.disciplines[index % seedShowcase.disciplines.length];
+        const services = mapStringList([], row.services);
+        return {
+          number: row.number || String(index + 1).padStart(2, "0"),
+          title: row.title,
+          body: row.body || base.body,
+          statValue: row.statValue ?? "",
+          statLabel: row.statLabel ?? "",
+          services: services.length ? services : base.services,
+          linkLabel: row.linkLabel || `Explore ${String(row.title).toLowerCase()}`,
+          linkHref: row.linkHref || base.linkHref,
+          picture: mapPicture(row.image, base.picture),
+          inset: mapPicture(row.insetImage, base.inset),
+        };
+      });
+  }
+
+  if (Array.isArray(data.buildSteps) && data.buildSteps.some((row: AnyRecord) => row?.title)) {
+    merged.buildSteps = data.buildSteps
+      .filter((row: AnyRecord) => row?.title)
+      .map((row: AnyRecord, index: number) => {
+        const base = seedShowcase.buildSteps[index % seedShowcase.buildSteps.length];
+        const specs = mapSpecs(row.specs);
+        return {
+          title: row.title,
+          body: row.body || base.body,
+          weeks: row.weeks ?? "",
+          specs: specs.length ? specs : base.specs,
+          picture: mapPicture(row.image, base.picture),
+        };
+      });
+  }
+  return merged;
+}
+
+const PAGE_HERO_FALLBACK: Record<PageWithHero, HDKey> = {
+  "about-page": "grandHall",
+  "projects-page": "villaDusk",
+  "services-page": "foundation",
+  "contact-page": "masterGold",
+};
+
+export type PageWithHero = "about-page" | "projects-page" | "services-page" | "contact-page";
+
+/** Full-screen header photo for an inner page: the CMS upload, else bundled HD. */
+export async function getPageHero(page: PageWithHero): Promise<Picture> {
+  const fallback = hdPicture(PAGE_HERO_FALLBACK[page]);
+  const payload = await api<{ data: AnyRecord | null }>(`${page}?populate[heroImage]=true`);
+  return mapPicture(payload?.data?.heroImage, fallback);
 }

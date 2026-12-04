@@ -24,8 +24,29 @@ import { fileURLToPath } from "node:url";
 const SOURCE_DIR_NAME = "lux";
 const OUTPUT_DIR_NAME = "lux";
 const CROP_FRACTION = 0.06; // right + bottom watermark margin
-const WIDTHS = [1280, 960, 640];
+const WIDTHS = [1920, 1280, 960, 640];
 const QUALITY = 82;
+
+// Raw render filenames (as delivered) → clean public slugs. Anything not listed
+// keeps its own name with "_" → "-". Keys are matched case-insensitively.
+const RENAME = {
+  int: "grand-living",
+  interior: "courtyard",
+  pool: "pool-spa",
+  bedroom: "master-suite",
+  book: "library",
+  bar: "private-bar",
+  bar2: "pavilion-bar",
+  car: "car-gallery",
+  "image_99]": "home-gym",
+  image_90: "game-room",
+  image_1: "home-theatre",
+  image_55: "study",
+  dining: "living-salon",
+  hall: "fireplace-lounge",
+  hall4: "evening-lounge",
+  hall8: "formal-salon",
+};
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(SCRIPT_DIR, "..");
@@ -116,7 +137,11 @@ for (const file of sources) {
   const { width, height } = probe(input);
   const cropWidth = Math.round(width * (1 - CROP_FRACTION));
   const cropHeight = Math.round(height * (1 - CROP_FRACTION));
-  const baseName = path.parse(file).name.replace(/_/g, "-");
+  const rawName = path.parse(file).name;
+  const baseName = (RENAME[rawName.toLowerCase()] ?? rawName)
+    .replace(/[^a-z0-9_-]+/gi, "")
+    .replace(/_/g, "-")
+    .toLowerCase();
 
   for (const targetWidth of WIDTHS) {
     const output = path.join(OUTPUT_DIR, `${baseName}-${targetWidth}.webp`);
@@ -131,6 +156,7 @@ for (const file of sources) {
         [
           `crop=${cropWidth}:${cropHeight}:0:0`,
           `scale=${targetWidth}:-2:flags=lanczos`,
+          ...(targetWidth > cropWidth ? ["unsharp=5:5:0.55:5:5:0"] : []),
         ].join(","),
         "-c:v",
         "libwebp",

@@ -1,4 +1,6 @@
 import type { Core } from "@strapi/strapi";
+import { heroStages, LEGACY_HERO_TITLE, luxeHomepage, spaces } from "./seed/luxe";
+import { showcaseHomepage, showcasePopulate } from "./seed/showcase";
 
 const projects = [
   {
@@ -655,6 +657,30 @@ const backfillSingle = async (
   }
 };
 
+/**
+ * One-off content migration: the hero footage changed from Kerala stills to a
+ * portrait construction reveal. Replace the stage copy only while it is still
+ * the untouched original, so editor changes are never overwritten.
+ */
+const migrateHeroStages = async (strapi: Core.Strapi) => {
+  const uid = "api::homepage.homepage";
+  const existing = await (strapi.documents as any)(uid).findFirst({
+    status: "published",
+    populate: { heroStages: true },
+  });
+  if (!existing || existing.heroStages?.[0]?.title !== LEGACY_HERO_TITLE) return;
+  try {
+    await (strapi.documents as any)(uid).update({
+      documentId: existing.documentId,
+      data: { heroStages },
+      status: "published",
+    });
+    strapi.log.info("[seed] Migrated hero stage copy to the construction reveal");
+  } catch (error) {
+    strapi.log.error("[seed] Failed to migrate hero stages", error);
+  }
+};
+
 export default {
   register() {},
 
@@ -677,6 +703,8 @@ export default {
       "api::services-page.services-page.find",
       "api::contact-page.contact-page.find",
       "api::enquiry.enquiry.create",
+      "api::space.space.find",
+      "api::space.space.findOne",
     ]);
 
     await backfillSingle(strapi, "api::site-setting.site-setting", siteSetting, {
@@ -714,6 +742,18 @@ export default {
     await seedCollection(strapi, "api::process-step.process-step", processSteps);
     await seedCollection(strapi, "api::testimonial.testimonial", testimonials);
     await seedCollection(strapi, "api::team-member.team-member", team);
+    await seedCollection(strapi, "api::space.space", spaces);
+
+    // Luxe redesign: new homepage sections (fills empty fields only).
+    await backfillSingle(strapi, "api::homepage.homepage", luxeHomepage, {
+      visionPoints: true,
+      flagshipHeading: true,
+      lifestyleHeading: true,
+      blueprintHeading: true,
+    });
+    // Showcase redesign: cinema hero, disciplines, work rail, collage, build stack.
+    await backfillSingle(strapi, "api::homepage.homepage", showcaseHomepage, showcasePopulate);
+    await migrateHeroStages(strapi);
 
     strapi.log.info("[seed] Griha Roopam CMS ready.");
   },

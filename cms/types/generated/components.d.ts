@@ -1,5 +1,42 @@
 import type { Schema, Struct } from '@strapi/strapi';
 
+export interface SharedBuildStep extends Struct.ComponentSchema {
+  collectionName: 'components_shared_build_steps';
+  info: {
+    description: 'A stacked process card: stage, weeks, specs and photo';
+    displayName: 'Build Step';
+    icon: 'hammer';
+  };
+  attributes: {
+    body: Schema.Attribute.Text;
+    image: Schema.Attribute.Media<'images'>;
+    specs: Schema.Attribute.Component<'shared.spec', true>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    weeks: Schema.Attribute.String;
+  };
+}
+
+export interface SharedDiscipline extends Struct.ComponentSchema {
+  collectionName: 'components_shared_disciplines';
+  info: {
+    description: 'A full-height craft panel (Construction / Interiors)';
+    displayName: 'Discipline';
+    icon: 'briefcase';
+  };
+  attributes: {
+    body: Schema.Attribute.Text;
+    image: Schema.Attribute.Media<'images'>;
+    insetImage: Schema.Attribute.Media<'images'>;
+    linkHref: Schema.Attribute.String;
+    linkLabel: Schema.Attribute.String;
+    number: Schema.Attribute.String;
+    services: Schema.Attribute.JSON;
+    statLabel: Schema.Attribute.String;
+    statValue: Schema.Attribute.String;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface SharedFaq extends Struct.ComponentSchema {
   collectionName: 'components_shared_faqs';
   info: {
@@ -96,6 +133,38 @@ export interface SharedSeo extends Struct.ComponentSchema {
   };
 }
 
+export interface SharedShowcaseItem extends Struct.ComponentSchema {
+  collectionName: 'components_shared_showcase_items';
+  info: {
+    description: 'A photographed project or site moment: hero slide, work card or collage tile';
+    displayName: 'Showcase Item';
+    icon: 'picture';
+  };
+  attributes: {
+    alt: Schema.Attribute.String;
+    area: Schema.Attribute.String;
+    category: Schema.Attribute.String;
+    href: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'>;
+    place: Schema.Attribute.String;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    year: Schema.Attribute.String;
+  };
+}
+
+export interface SharedSpec extends Struct.ComponentSchema {
+  collectionName: 'components_shared_specs';
+  info: {
+    description: 'Material / dimension callout';
+    displayName: 'Spec';
+    icon: 'layer';
+  };
+  attributes: {
+    label: Schema.Attribute.String & Schema.Attribute.Required;
+    value: Schema.Attribute.String & Schema.Attribute.Required;
+  };
+}
+
 export interface SharedStat extends Struct.ComponentSchema {
   collectionName: 'components_shared_stats';
   info: {
@@ -123,6 +192,8 @@ export interface SharedValue extends Struct.ComponentSchema {
 declare module '@strapi/strapi' {
   export namespace Public {
     export interface ComponentSchemas {
+      'shared.build-step': SharedBuildStep;
+      'shared.discipline': SharedDiscipline;
       'shared.faq': SharedFaq;
       'shared.feature': SharedFeature;
       'shared.hero-stage': SharedHeroStage;
@@ -130,6 +201,8 @@ declare module '@strapi/strapi' {
       'shared.numbered-item': SharedNumberedItem;
       'shared.section-heading': SharedSectionHeading;
       'shared.seo': SharedSeo;
+      'shared.showcase-item': SharedShowcaseItem;
+      'shared.spec': SharedSpec;
       'shared.stat': SharedStat;
       'shared.value': SharedValue;
     }

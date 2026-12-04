@@ -1,0 +1,21 @@
+{
+  "collectionName": "components_shared_disciplines",
+  "info": {
+    "displayName": "Discipline",
+    "icon": "briefcase",
+    "description": "A full-height craft panel (Construction / Interiors)"
+  },
+  "options": {},
+  "attributes": {
+    "number": { "type": "string" },
+    "title": { "type": "string", "required": true },
+    "body": { "type": "text" },
+    "statValue": { "type": "string" },
+    "statLabel": { "type": "string" },
+    "services": { "type": "json" },
+    "linkLabel": { "type": "string" },
+    "linkHref": { "type": "string" },
+    "image": { "type": "media", "multiple": false, "required": false, "allowedTypes": ["images"] },
+    "insetImage": { "type": "media", "multiple": false, "required": false, "allowedTypes": ["images"] }
+  }
+}

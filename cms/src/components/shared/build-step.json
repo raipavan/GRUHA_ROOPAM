@@ -1,0 +1,16 @@
+{
+  "collectionName": "components_shared_build_steps",
+  "info": {
+    "displayName": "Build Step",
+    "icon": "hammer",
+    "description": "A stacked process card: stage, weeks, specs and photo"
+  },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "body": { "type": "text" },
+    "weeks": { "type": "string" },
+    "specs": { "type": "component", "repeatable": true, "component": "shared.spec" },
+    "image": { "type": "media", "multiple": false, "required": false, "allowedTypes": ["images"] }
+  }
+}
