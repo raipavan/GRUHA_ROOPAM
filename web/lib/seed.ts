@@ -439,6 +439,36 @@ export const seedServices: Service[] = [
     image: luxSrc("interior2"),
     order: 6,
   },
+  {
+    slug: "interior-design-and-build",
+    title: "Interior Design & Build",
+    summary: "Integrated design and construction from concept to completion.",
+    description:
+      "We handle every phase — from spatial planning and material selection to structural execution and finishes — under one accountable roof.",
+    deliverables: ["Concept design", "Material selection", "Structural coordination", "Finish execution"],
+    image: luxSrc("interior3"),
+    order: 7,
+  },
+  {
+    slug: "construction-civil",
+    title: "Construction (Civil)",
+    summary: "In-house civil execution with our own engineers and vetted crews.",
+    description:
+      "Structural foundation, framing, and civil works executed in-house, coordinated with the design team to eliminate gaps between intent and build.",
+    deliverables: ["RCC & steel framing", "Foundation work", "Site supervision", "Quality & safety audits"],
+    image: luxSrc("interior1"),
+    order: 8,
+  },
+  {
+    slug: "project-management-consultancy",
+    title: "Project Management Consultancy",
+    summary: "Independent oversight for owners who already have a design team.",
+    description:
+      "If you have drawings but need someone in your corner on site, our project managers control cost, quality and schedule while keeping every consultant aligned.",
+    deliverables: ["Cost control", "Vendor coordination", "Schedule tracking", "Owner reporting"],
+    image: luxSrc("interior2"),
+    order: 9,
+  },
 ];
 
 export const seedProcess: ProcessStep[] = [

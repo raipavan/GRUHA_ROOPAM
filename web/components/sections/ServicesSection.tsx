@@ -14,6 +14,9 @@ const SERVICE_IMAGE: Record<string, LuxKey> = {
   turnkey: "interior5",
   renovation: "interior6",
   "project-management": "interior2",
+  "interior-design-and-build": "interior3",
+  "construction-civil": "interior1",
+  "project-management-consultancy": "interior2",
 };
 
 const FALLBACK_ORDER: LuxKey[] = [
