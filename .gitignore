@@ -29,3 +29,8 @@ web/hero-source/master.mp4
 web/hero-source/construction/
 web/public/hero/frames/
 web/public/hero/hero-build.webm
+# Scroll-scrubbed hero video encodes and frame sequences: not used by any page
+# since the photography redesign; regenerate with web/scripts/encode-hero-portrait.mjs
+# and web/scripts/build-hero-sequence.mjs when an HD video is supplied.
+web/public/hero/portrait/
+web/public/hero/seq/

@@ -1,63 +1,56 @@
 /**
  * Single source of truth for the scroll-scrubbed construction hero.
  *
- * The primary hero is a 1920x1080 MP4 scrubbed by scroll
- * (/hero/hero-build.mp4). The 11 high-resolution stills in
- * /public/hero/stills are the fallback for browsers that cannot scrub video
- * reliably (Safari/iOS) or when the video fails to load.
+ * The master is a 10 s portrait (9:16) VFX construction reveal. It is encoded
+ * by `node scripts/encode-hero-portrait.mjs` into:
+ *   - hero-1080.mp4  desktop / tablet scrub (shown as a framed "monolith")
+ *   - hero-720.mp4   phone scrub (fills the portrait screen natively)
+ *   - hero-blur.mp4  tiny blurred plate that fills the desktop stage behind it
+ *   - hero-audio.m4a optional soundtrack for the audio toggle
+ *   - stills / stills-720: 12 frames for the iOS/Safari canvas fallback
  *
  * Keep this manifest free of browser APIs so it can be imported anywhere.
  */
 
-export const HERO_POSTER = "/hero/hero-poster.jpg";
-export const HERO_POSTER_MOBILE = "/hero/hero-poster-mobile.jpg";
-export const HERO_VIDEO = "/hero/hero-build.mp4";
-export const HERO_VIDEO_MOBILE = "/hero/hero-build-mobile.mp4";
+const BASE = "/hero/portrait";
 
-/** Swap a still path to its 960 px mobile variant (or back). */
-export function heroStillSrc(src: string, mobile: boolean): string {
-  return mobile ? src.replace("/hero/stills/", "/hero/stills-mobile/") : src;
+/** Landscape screens: 16:9 crop, denoised + sharpened 1920x1080 encode. */
+export const HERO_VIDEO = `${BASE}/hero-desktop-hd.mp4`;
+export const HERO_VIDEO_MOBILE = `${BASE}/hero-mobile-hd.mp4`;
+export const HERO_VIDEO_BLUR = `${BASE}/hero-blur.mp4`;
+export const HERO_AUDIO = `${BASE}/hero-audio.m4a`;
+export const HERO_POSTER = `${BASE}/poster-desktop-hd.jpg`;
+export const HERO_POSTER_MOBILE = `${BASE}/poster-mobile-hd.jpg`;
+export const HERO_FINAL = `${BASE}/final.jpg`;
+
+/** Source aspect ratio (width / height). */
+export const HERO_ASPECT = 9 / 16;
+
+export const HERO_STILL_COUNT = 12;
+
+/** Fallback still for a 0-based index. */
+export function heroStillSrc(index: number, mobile: boolean): string {
+  const name = `s${String(index + 1).padStart(2, "0")}.webp`;
+  return `${BASE}/${mobile ? "stills-720" : "stills"}/${name}`;
 }
 
-export interface HeroShot {
-  readonly src: string;
-  readonly start: number;
-  readonly end: number;
-  readonly z0: number;
-  readonly z1: number;
-  readonly dx: number;
-  readonly dy: number;
+export type HeroStageId = "site" | "foundation" | "structure" | "shell" | "finishing" | "home";
+
+export interface HeroCallout {
+  /** Short spec label, e.g. "M25 RCC footing". */
+  readonly label: string;
+  /** Value / note, e.g. "1.8 m deep". */
+  readonly value: string;
+  /** Anchor point on the footage, as % of the video frame (0–100). */
+  readonly x: number;
+  readonly y: number;
 }
-
-export const HERO_SHOTS = [
-  { src: "/hero/stills/s01.webp", start: 0.0, end: 0.33, z0: 1.02, z1: 1.12, dx: 0, dy: -0.012 },
-  { src: "/hero/stills/s02.webp", start: 0.33, end: 0.5, z0: 1.03, z1: 1.1, dx: 0.016, dy: 0 },
-  { src: "/hero/stills/s03.webp", start: 0.5, end: 0.557, z0: 1.05, z1: 1.12, dx: 0, dy: -0.008 },
-  { src: "/hero/stills/s04.webp", start: 0.557, end: 0.613, z0: 1.1, z1: 1.04, dx: -0.012, dy: 0 },
-  { src: "/hero/stills/s05.webp", start: 0.613, end: 0.67, z0: 1.12, z1: 1.03, dx: 0, dy: 0.008 },
-  { src: "/hero/stills/s06.webp", start: 0.67, end: 0.727, z0: 1.02, z1: 1.09, dx: 0, dy: 0.01 },
-  { src: "/hero/stills/s07.webp", start: 0.727, end: 0.783, z0: 1.09, z1: 1.03, dx: 0, dy: 0 },
-  { src: "/hero/stills/s08.webp", start: 0.783, end: 0.84, z0: 1.02, z1: 1.08, dx: 0, dy: 0 },
-  { src: "/hero/stills/s09.webp", start: 0.84, end: 0.893, z0: 1.02, z1: 1.07, dx: -0.012, dy: 0 },
-  { src: "/hero/stills/s10.webp", start: 0.893, end: 0.947, z0: 1.02, z1: 1.08, dx: 0, dy: 0 },
-  { src: "/hero/stills/s11.webp", start: 0.947, end: 1.0, z0: 1.1, z1: 1.02, dx: 0, dy: 0 },
-] as const satisfies readonly HeroShot[];
-
-export type HeroStageId =
-  | "site"
-  | "foundation"
-  | "structure"
-  | "shell"
-  | "finishing"
-  | "home";
 
 export interface HeroStage {
   readonly id: HeroStageId;
-  /** Rail number, e.g. "00". */
+  /** Rail number, e.g. "01". */
   readonly number: string;
-  /** Short rail label, e.g. "Site". */
   readonly label: string;
-  /** Eyebrow copy, e.g. "00 — SITE". */
   readonly kicker: string;
   readonly title: string;
   readonly body: string;
@@ -65,68 +58,128 @@ export interface HeroStage {
   readonly start: number;
   /** Exclusive end of the stage, in scroll progress (0–1). */
   readonly end: number;
+  /** Gold leader-line callouts drawn onto the footage during this stage. */
+  readonly callouts: readonly HeroCallout[];
+  /** Architectural metadata for the stage strip. */
+  readonly meta: readonly { label: string; value: string }[];
 }
 
+/**
+ * Stage boundaries follow the cuts in the footage (10.04 s master):
+ * site 0–1.2 s · foundation 1.2–3.2 s · structure 3.2–5.4 s ·
+ * shell 5.4–7.0 s · finishing 7.0–8.6 s · home 8.6–10 s.
+ */
 export const HERO_STAGES = [
   {
     id: "site",
-    number: "00",
+    number: "01",
     label: "Site",
-    kicker: "00 — SITE",
-    title: "A plot, and a question.",
-    body: "We read the land first — its levels, its light, and the way it already moves. Then we draw.",
+    kicker: "01 — Site",
+    title: "Every landmark begins as open ground.",
+    body: "Survey, soil investigation and setting-out. We read the plot’s levels, drainage and light before a single machine moves.",
     start: 0,
-    end: 0.16,
+    end: 0.12,
+    callouts: [
+      { label: "Topographic survey", value: "±5 mm DGPS", x: 30, y: 58 },
+      { label: "Soil bearing", value: "200 kN/m²", x: 66, y: 70 },
+    ],
+    meta: [
+      { label: "Phase", value: "Pre-construction" },
+      { label: "Duration", value: "3–4 weeks" },
+    ],
   },
   {
     id: "foundation",
-    number: "01",
+    number: "02",
     label: "Foundation",
-    kicker: "01 — FOUNDATION",
-    title: "Good homes start below ground.",
-    body: "Soil tests, setting out, footings and plinth. The work no one photographs is the work everything rests on.",
-    start: 0.16,
-    end: 0.33,
+    kicker: "02 — Foundation",
+    title: "Strength, poured below ground.",
+    body: "Excavation, Fe-550D rebar cages and M25 isolated footings, cured for 28 days. The work no one photographs is the work everything rests on.",
+    start: 0.12,
+    end: 0.32,
+    callouts: [
+      { label: "Rebar cage", value: "Fe-550D · 16 mm", x: 54, y: 30 },
+      { label: "RCC footing", value: "M25 · 1.8 m deep", x: 40, y: 62 },
+      { label: "Curing", value: "28 days", x: 70, y: 78 },
+    ],
+    meta: [
+      { label: "Concrete", value: "M25 design mix" },
+      { label: "Inspection", value: "Pre-pour sign-off" },
+    ],
   },
   {
     id: "structure",
-    number: "02",
+    number: "03",
     label: "Structure",
-    kicker: "02 — STRUCTURE",
-    title: "Brick by brick, on a checked grid.",
-    body: "Laterite and wire-cut brick rise between an RCC frame — every course plumbed, every opening set where the light asks.",
-    start: 0.33,
-    end: 0.5,
+    kicker: "03 — Structure",
+    title: "A frame engineered to stand for generations.",
+    body: "Steel and RCC columns rise on a checked grid — plumbed, braced and load-tested before the first slab is cast.",
+    start: 0.32,
+    end: 0.54,
+    callouts: [
+      { label: "Column grid", value: "6.0 × 6.0 m", x: 50, y: 34 },
+      { label: "Structural steel", value: "IS 2062 E350", x: 30, y: 54 },
+      { label: "Slab", value: "200 mm PT", x: 64, y: 72 },
+    ],
+    meta: [
+      { label: "Design life", value: "100 years" },
+      { label: "Seismic", value: "Zone III compliant" },
+    ],
   },
   {
     id: "shell",
-    number: "03",
+    number: "04",
     label: "Shell",
-    kicker: "03 — SHELL",
-    title: "Timber, tile, and the first coat.",
-    body: "Hand-cut roof trusses, terracotta tiles and lime plaster close the house against the monsoon.",
-    start: 0.5,
-    end: 0.67,
+    kicker: "04 — Shell",
+    title: "Floor by floor, the volume takes shape.",
+    body: "Slabs, cantilevered balconies and the building envelope close in — every opening set where the light and the breeze ask for it.",
+    start: 0.54,
+    end: 0.7,
+    callouts: [
+      { label: "Floor-to-floor", value: "3.6 m", x: 46, y: 40 },
+      { label: "Cantilever", value: "2.4 m balcony", x: 68, y: 60 },
+    ],
+    meta: [
+      { label: "Envelope", value: "AAC + thermal break" },
+      { label: "Waterproofing", value: "Crystalline + membrane" },
+    ],
   },
   {
     id: "finishing",
-    number: "04",
+    number: "05",
     label: "Finishing",
-    kicker: "04 — FINISHING",
-    title: "Carved wood and cool stone.",
-    body: "Granite steps, teak joinery and paint — the interior takes shape in the hands of carpenters and masons.",
-    start: 0.67,
-    end: 0.84,
+    kicker: "05 — Finishing",
+    title: "Façade, glass and timber, finished by hand.",
+    body: "Fluted timber screens, frameless balustrades and stone cladding — detailed to the millimetre and inspected room by room.",
+    start: 0.7,
+    end: 0.86,
+    callouts: [
+      { label: "Timber fins", value: "Burma teak", x: 60, y: 44 },
+      { label: "Balustrade", value: "12 mm toughened", x: 38, y: 58 },
+      { label: "Cladding", value: "Honed granite", x: 30, y: 76 },
+    ],
+    meta: [
+      { label: "Snag checks", value: "212-point list" },
+      { label: "Finishes", value: "Low-VOC throughout" },
+    ],
   },
   {
     id: "home",
-    number: "05",
+    number: "06",
     label: "Home",
-    kicker: "05 — HOME",
+    kicker: "06 — Home",
     title: "And finally, a home.",
-    body: "Lamps lit, brass polished, the courtyard filled with flowers. We hand over keys, not excuses.",
-    start: 0.84,
+    body: "Landscaped, lit and handed over with as-built drawings and a warranty file. We hand over keys, not excuses.",
+    start: 0.86,
     end: 1,
+    callouts: [
+      { label: "Handover", value: "As-built set + warranty", x: 50, y: 42 },
+      { label: "Landscape", value: "Native planting", x: 30, y: 72 },
+    ],
+    meta: [
+      { label: "Warranty", value: "10-yr structural" },
+      { label: "After-care", value: "12-month service" },
+    ],
   },
 ] as const satisfies readonly HeroStage[];
 
@@ -137,11 +190,27 @@ export interface HeroStageCopyInput {
   body?: string;
 }
 
+/**
+ * Copy written for the previous (Kerala stills) hero. CMS entries that still
+ * hold it are ignored so the new footage is never captioned with stale text.
+ */
+const LEGACY_TITLES = new Set([
+  "A plot, and a question.",
+  "Good homes start below ground.",
+  "Brick by brick, on a checked grid.",
+  "Timber, tile, and the first coat.",
+  "Carved wood and cool stone.",
+]);
+
 /** Merge CMS stage copy onto the fixed scroll timing manifest. */
 export function mergeHeroStages(cmsStages?: readonly HeroStageCopyInput[]): HeroStage[] {
   return HERO_STAGES.map((stage, index) => {
     const custom = cmsStages?.[index];
-    if (!custom) return stage;
+    if (!custom || (custom.title && LEGACY_TITLES.has(custom.title))) return stage;
+    if (custom.kicker && /^0\d — /.test(custom.kicker) && custom.kicker.startsWith("0" + index)) {
+      // Legacy 00-based numbering — keep our 01-based kicker.
+      return { ...stage, title: custom.title || stage.title, body: custom.body || stage.body };
+    }
     return {
       ...stage,
       label: custom.label || stage.label,

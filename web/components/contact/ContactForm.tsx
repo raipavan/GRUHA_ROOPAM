@@ -7,9 +7,9 @@ import type { ContactPageContent } from "@/lib/types";
 type Status = "idle" | "sending" | "sent" | "error";
 
 const fieldClass =
-  "w-full appearance-none border-b border-line bg-transparent py-3 text-sm text-chocolate placeholder:text-taupe/60 transition-colors focus:border-gold focus:outline-none";
+  "w-full appearance-none border-b border-chocolate/20 bg-transparent pb-3 pt-2 font-display text-xl font-light text-chocolate placeholder:text-chocolate/30 transition-colors focus:border-gold-deep focus:outline-none";
 
-const labelClass = "text-[9px] uppercase tracking-[0.2em] text-taupe";
+const labelClass = "spec-label text-olive";
 
 export default function ContactForm({ copy }: { copy: ContactPageContent }) {
   const [status, setStatus] = useState<Status>("idle");
@@ -61,9 +61,9 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
 
   if (status === "sent") {
     return (
-      <div className="border border-chocolate/20 bg-sand/50 p-8 md:p-10">
-        <p className="eyebrow">{copy.successEyebrow}</p>
-        <h3 className="mt-4 font-display text-3xl text-chocolate">{copy.successTitle}</h3>
+      <div className="rounded-[3px] border border-gold/40 bg-sand p-8 md:p-12">
+        <p className="spec-label text-olive">{copy.successEyebrow}</p>
+        <h3 className="mt-4 font-display text-[clamp(2rem,1.4rem+1.8vw,3rem)] font-light text-chocolate">{copy.successTitle}</h3>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-taupe-deep">
           {copy.successBody}
         </p>
@@ -79,13 +79,13 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-7">
+    <form onSubmit={onSubmit} className="space-y-9">
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid gap-9 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="name">
             Your name *
@@ -107,7 +107,7 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
         <input id="email" name="email" type="email" required placeholder="you@example.com" className={fieldClass} />
       </div>
 
-      <div className="grid gap-7 sm:grid-cols-2">
+      <div className="grid gap-9 sm:grid-cols-2">
         <div>
           <label className={labelClass} htmlFor="projectType">
             Project type
@@ -165,7 +165,7 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
       )}
 
       <div className="flex flex-wrap items-center gap-5 pt-2">
-        <button type="submit" disabled={status === "sending"} className="btn-solid disabled:opacity-60">
+        <button type="submit" disabled={status === "sending"} className="tap-44 inline-flex items-center gap-3 rounded-full bg-chocolate px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-gold hover:text-chocolate disabled:opacity-60">
           {status === "sending" ? "Sending…" : copy.submitLabel}
         </button>
         <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">
