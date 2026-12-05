@@ -7,7 +7,7 @@ const projects = [
     title: "The Courtyard House",
     slug: "the-courtyard-house",
     category: "Residential",
-    location: "Jubilee Hills, Hyderabad",
+    location: "Whitefield, Bengaluru",
     year: "2024",
     area: "6,400 sq ft",
     summary:
@@ -22,7 +22,7 @@ const projects = [
     title: "Terra Villa",
     slug: "terra-villa",
     category: "Residential",
-    location: "Kondapur, Hyderabad",
+    location: "Sadashivanagar, Bengaluru",
     year: "2023",
     area: "4,800 sq ft",
     summary: "A warm, earth-toned villa built for a family of five and their two dogs.",
@@ -36,7 +36,7 @@ const projects = [
     title: "The Quiet Penthouse",
     slug: "the-quiet-penthouse",
     category: "Interiors",
-    location: "Banjara Hills, Hyderabad",
+    location: "Indiranagar, Bengaluru",
     year: "2024",
     area: "3,200 sq ft",
     summary: "A full interior transformation of a penthouse into a calm, gallery-like home.",
@@ -50,7 +50,7 @@ const projects = [
     title: "Meridian Works",
     slug: "meridian-works",
     category: "Commercial",
-    location: "HITEC City, Hyderabad",
+    location: "Hebbal, Bengaluru",
     year: "2023",
     area: "42,000 sq ft",
     summary: "A workplace campus designed around daylight, courtyards and quiet focus.",
@@ -64,7 +64,7 @@ const projects = [
     title: "House of Light",
     slug: "house-of-light",
     category: "Residential",
-    location: "Gachibowli, Hyderabad",
+    location: "Jayanagar, Bengaluru",
     year: "2022",
     area: "5,100 sq ft",
     summary: "A compact urban house organised around a top-lit stair and a double-height living room.",
@@ -78,7 +78,7 @@ const projects = [
     title: "Studio Verde",
     slug: "studio-verde",
     category: "Interiors",
-    location: "Madhapur, Hyderabad",
+    location: "Koramangala, Bengaluru",
     year: "2024",
     area: "2,600 sq ft",
     summary: "A calm, plant-filled studio for a creative practice, delivered in fourteen weeks.",
@@ -246,7 +246,7 @@ const team = [
   {
     name: "Arjun Varma",
     role: "Principal Architect",
-    bio: "Leads design across residential and commercial work. Twenty years of practice in Hyderabad.",
+    bio: "Leads design across residential and commercial work. Twenty years of practice in Bangalore.",
     order: 1,
   },
   {
@@ -322,7 +322,7 @@ const siteSetting = {
   seo: {
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
   },
 };
 
@@ -330,7 +330,7 @@ const homepage = {
   eyebrow: "Architecture · Construction · Interiors",
   title: "We build homes that feel like you.",
   subtitle:
-    "A design-and-build studio crafting considered residences, workspaces and interiors across Hyderabad.",
+    "A design-and-build studio crafting considered residences, workspaces and interiors across Bangalore.",
   ctaLabel: "Start your project",
   ctaHref: "/contact",
   heroSecondaryCtaLabel: "Explore projects",
@@ -496,7 +496,7 @@ const homepage = {
     {
       question: "What areas do you build in?",
       answer:
-        "We work across Hyderabad and the surrounding districts, with project offices in Banjara Hills. For larger commissions we travel within Telangana and Andhra Pradesh.",
+        "We work across Bangalore and the surrounding districts, with our studio in Judicial Layout, GKVK Post, Bengaluru. For larger commissions we travel across Karnataka.",
     },
     {
       question: "What happens after handover?",
@@ -507,18 +507,18 @@ const homepage = {
   seo: {
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
   },
 };
 
 const aboutPage = {
   eyebrow: "About us",
   heroIntro: "Architecture, construction and interiors — under one roof.",
-  badgeText: "Hyderabad · Since 2007",
+  badgeText: "Bengaluru · Since 2007",
   storyEyebrow: "Our story",
   storyTitle: "A studio built the way we build houses — patiently.",
   story:
-    "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Hyderabad, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
+    "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Bangalore, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
   missionEyebrow: "Our mission",
   missionTitle: "Good homes should outlive trends.",
   mission:
@@ -544,7 +544,7 @@ const aboutPage = {
   seo: {
     metaTitle: "About Us",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+      "Griha Roopam is a design-and-build studio in Bangalore. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
   },
 };
 
@@ -561,7 +561,7 @@ const projectsPage = {
   seo: {
     metaTitle: "Projects",
     metaDescription:
-      "Selected residences, workspaces and interiors delivered by Griha Roopam across Hyderabad.",
+      "Selected residences, workspaces and interiors delivered by Griha Roopam across Bangalore.",
   },
 };
 
@@ -814,6 +814,93 @@ const backfillSingle = async (
   }
 };
 
+const replaceCityText = (text: string): string =>
+  text
+    .replace(/Hyderabad,\s*Telangana\s*500034/gi, "Bengaluru - 560065")
+    .replace(/Telangana and Andhra Pradesh/gi, "Karnataka")
+    .replace(/project offices in Banjara Hills/gi, "our studio in Judicial Layout, GKVK Post, Bengaluru")
+    .replace(/Banjara Hills,\s*Hyderabad/gi, "Indiranagar, Bengaluru")
+    .replace(/Jubilee Hills,\s*Hyderabad/gi, "Whitefield, Bengaluru")
+    .replace(/Kondapur,\s*Hyderabad/gi, "Sadashivanagar, Bengaluru")
+    .replace(/HITEC City,\s*Hyderabad/gi, "Hebbal, Bengaluru")
+    .replace(/Gachibowli,\s*Hyderabad/gi, "Jayanagar, Bengaluru")
+    .replace(/Madhapur,\s*Hyderabad/gi, "Koramangala, Bengaluru")
+    .replace(/Hyderabad · Since 2007/gi, "Bengaluru · Since 2007")
+    .replace(/Hyderabad/gi, "Bangalore");
+
+const migrateCityToBangalore = async (strapi: Core.Strapi) => {
+  const singleTypes: { uid: string; populate?: Record<string, unknown> }[] = [
+    { uid: "api::site-setting.site-setting", populate: { seo: true } },
+    { uid: "api::homepage.homepage", populate: { faqs: true, seo: true } },
+    { uid: "api::about-page.about-page", populate: { seo: true } },
+    { uid: "api::projects-page.projects-page", populate: { seo: true } },
+  ];
+
+  for (const { uid, populate } of singleTypes) {
+    try {
+      const entry = await (strapi.documents as any)(uid).findFirst({
+        status: "published",
+        ...(populate ? { populate } : {}),
+      });
+      if (!entry) continue;
+      const patch: Record<string, unknown> = {};
+      for (const field of ["subtitle", "badgeText", "story"] as const) {
+        if (typeof entry[field] === "string" && /hyderabad|telangana|banjara/i.test(entry[field])) {
+          patch[field] = replaceCityText(entry[field]);
+        }
+      }
+      if (entry.seo && typeof entry.seo.metaDescription === "string" && /hyderabad/i.test(entry.seo.metaDescription)) {
+        patch.seo = {
+          metaTitle: entry.seo.metaTitle,
+          metaDescription: replaceCityText(entry.seo.metaDescription),
+        };
+      }
+      if (Array.isArray(entry.faqs)) {
+        const hasLegacy = entry.faqs.some((f: { answer?: string }) =>
+          typeof f?.answer === "string" && /hyderabad|telangana|banjara/i.test(f.answer),
+        );
+        if (hasLegacy) {
+          patch.faqs = entry.faqs.map((f: { question: string; answer: string }) => ({
+            question: f.question,
+            answer: typeof f.answer === "string" ? replaceCityText(f.answer) : f.answer,
+          }));
+        }
+      }
+      if (Object.keys(patch).length > 0) {
+        await (strapi.documents as any)(uid).update({
+          documentId: entry.documentId,
+          data: patch,
+          status: "published",
+        });
+        strapi.log.info(`[seed] Updated city text to Bangalore on ${uid}`);
+      }
+    } catch (error) {
+      strapi.log.error(`[seed] Failed city migration on ${uid}`, error);
+    }
+  }
+
+  for (const [uid, field] of [
+    ["api::project.project", "location"],
+    ["api::team-member.team-member", "bio"],
+  ] as const) {
+    try {
+      const rows = await (strapi.documents as any)(uid).findMany({ status: "published", limit: 100 });
+      for (const row of rows) {
+        const val = row[field];
+        if (typeof val === "string" && /hyderabad|banjara|jubilee|kondapur|hitec|gachibowli|madhapur/i.test(val)) {
+          await (strapi.documents as any)(uid).update({
+            documentId: row.documentId,
+            data: { [field]: replaceCityText(val) },
+            status: "published",
+          });
+        }
+      }
+    } catch (error) {
+      strapi.log.error(`[seed] Failed city migration on ${uid}`, error);
+    }
+  }
+};
+
 const syncSiteContactAndDropdown = async (strapi: Core.Strapi) => {
   const uid = "api::site-setting.site-setting";
   const existing = await (strapi.documents as any)(uid).findFirst({
@@ -988,6 +1075,7 @@ export default {
       "/contact",
     );
     await syncSiteContactAndDropdown(strapi);
+    await migrateCityToBangalore(strapi);
     await backfillSingle(strapi, "api::homepage.homepage", homepage, {
       heroStages: true,
       trustPoints: true,

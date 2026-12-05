@@ -40,11 +40,11 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     keywords: [
-      "construction company Hyderabad",
-      "interior design Hyderabad",
+      "construction company Bangalore",
+      "interior design Bangalore",
       "design and build",
-      "turnkey interiors",
-      "architects Hyderabad",
+      "turnkey interiors Bengaluru",
+      "architects Bangalore",
     ],
     openGraph: {
       title,

@@ -173,7 +173,7 @@ export const seedSettings: SiteSettings = {
   seo: {
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
   },
 };
 
@@ -201,7 +201,7 @@ export const seedFaqs: Faq[] = [
   {
     question: "What areas do you build in?",
     answer:
-      "We work across Hyderabad and the surrounding districts, with project offices in Banjara Hills. For larger commissions we travel within Telangana and Andhra Pradesh.",
+      "We work across Bangalore and the surrounding districts, with our studio in Judicial Layout, GKVK Post, Bengaluru. For larger commissions we travel across Karnataka.",
   },
   {
     question: "What happens after handover?",
@@ -214,7 +214,7 @@ export const seedHome: HomeContent = {
   eyebrow: "Architecture · Construction · Interiors",
   title: "We build homes that feel like you.",
   subtitle:
-    "A design-and-build studio crafting considered residences, workspaces and interiors across Hyderabad.",
+    "A design-and-build studio crafting considered residences, workspaces and interiors across Bangalore.",
   ctaLabel: "Start your project",
   ctaHref: "/contact",
   heroSecondaryCtaLabel: "Explore projects",
@@ -283,7 +283,7 @@ export const seedHome: HomeContent = {
   seo: {
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
   },
 };
 
@@ -292,7 +292,7 @@ export const seedProjects: Project[] = [
     slug: "the-courtyard-house",
     title: "The Courtyard House",
     category: "Residential",
-    location: "Jubilee Hills, Hyderabad",
+    location: "Whitefield, Bengaluru",
     year: "2024",
     area: "6,400 sq ft",
     summary:
@@ -309,7 +309,7 @@ export const seedProjects: Project[] = [
     slug: "terra-villa",
     title: "Terra Villa",
     category: "Residential",
-    location: "Kondapur, Hyderabad",
+    location: "Sadashivanagar, Bengaluru",
     year: "2023",
     area: "4,800 sq ft",
     summary: "A warm, earth-toned villa built for a family of five and their two dogs.",
@@ -325,7 +325,7 @@ export const seedProjects: Project[] = [
     slug: "the-quiet-penthouse",
     title: "The Quiet Penthouse",
     category: "Interiors",
-    location: "Banjara Hills, Hyderabad",
+    location: "Indiranagar, Bengaluru",
     year: "2024",
     area: "3,200 sq ft",
     summary: "A full interior transformation of a penthouse into a calm, gallery-like home.",
@@ -341,7 +341,7 @@ export const seedProjects: Project[] = [
     slug: "meridian-works",
     title: "Meridian Works",
     category: "Commercial",
-    location: "HITEC City, Hyderabad",
+    location: "Hebbal, Bengaluru",
     year: "2023",
     area: "42,000 sq ft",
     summary: "A workplace campus designed around daylight, courtyards and quiet focus.",
@@ -357,7 +357,7 @@ export const seedProjects: Project[] = [
     slug: "house-of-light",
     title: "House of Light",
     category: "Residential",
-    location: "Gachibowli, Hyderabad",
+    location: "Jayanagar, Bengaluru",
     year: "2022",
     area: "5,100 sq ft",
     summary: "A compact urban house organised around a top-lit stair and a double-height living room.",
@@ -373,7 +373,7 @@ export const seedProjects: Project[] = [
     slug: "studio-verde",
     title: "Studio Verde",
     category: "Interiors",
-    location: "Madhapur, Hyderabad",
+    location: "Koramangala, Bengaluru",
     year: "2024",
     area: "2,600 sq ft",
     summary: "A calm, plant-filled studio for a creative practice, delivered in fourteen weeks.",
@@ -543,12 +543,12 @@ export const seedTestimonials: Testimonial[] = [
 export const seedAbout: AboutContent = {
   eyebrow: "About us",
   heroIntro: "Architecture, construction and interiors — under one roof.",
-  badgeText: "Hyderabad · Since 2007",
+  badgeText: "Bengaluru · Since 2007",
   storyEyebrow: "Our story",
   storyTitle: "A studio built the way we build houses — patiently.",
   storyImage: IMG.villa2,
   story:
-    "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Hyderabad, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
+    "Griha Roopam began in 2007 with two architects, one engineer and a shared frustration: the gap between what a drawing promises and what a site delivers. We decided to close that gap by keeping design and construction under one roof. Eighteen years and 120 homes later, that is still the whole idea. We are not the biggest studio in Bangalore, and we do not want to be. We take on a limited number of projects each year so that every one gets the attention it deserves.",
   missionEyebrow: "Our mission",
   missionTitle: "Good homes should outlive trends.",
   mission:
@@ -572,7 +572,7 @@ export const seedAbout: AboutContent = {
     { title: "On time", description: "We commit to dates we can defend, then protect them with weekly reviews and real site supervision." },
   ],
   team: [
-    { name: "Arjun Varma", role: "Principal Architect", bio: "Leads design across residential and commercial work. Twenty years of practice in Hyderabad." },
+    { name: "Arjun Varma", role: "Principal Architect", bio: "Leads design across residential and commercial work. Twenty years of practice in Bangalore." },
     { name: "Lakshmi Iyer", role: "Head of Interiors", bio: "Builds material palettes and custom joinery with a quiet, tactile sensibility." },
     { name: "Vikram Reddy", role: "Construction Director", bio: "Runs site operations, quality and safety across every Griha Roopam project." },
     { name: "Sneha Kulkarni", role: "Project Manager", bio: "Keeps schedules, budgets and clients aligned from first sketch to handover." },
@@ -580,7 +580,7 @@ export const seedAbout: AboutContent = {
   seo: {
     metaTitle: "About Us",
     metaDescription:
-      "Griha Roopam is a design-and-build studio in Hyderabad. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+      "Griha Roopam is a design-and-build studio in Bangalore. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
   },
 };
 
@@ -597,7 +597,7 @@ export const seedProjectsPage: ProjectsPageContent = {
   seo: {
     metaTitle: "Projects",
     metaDescription:
-      "Selected residences, workspaces and interiors delivered by Griha Roopam across Hyderabad.",
+      "Selected residences, workspaces and interiors delivered by Griha Roopam across Bangalore.",
   },
 };
 

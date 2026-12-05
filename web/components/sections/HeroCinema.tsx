@@ -118,7 +118,7 @@ export default function HeroCinema({ content }: { content: ShowcaseContent }) {
         </motion.div>
 
         {/* opening copy */}
-        <motion.div className="container-x absolute inset-x-0 top-[17vh] z-10 md:top-[20vh]" style={{ opacity: copyOpacity, y: copyY }}>
+        <motion.div className="container-x absolute inset-x-0 top-[13vh] z-10 md:top-[18vh] lg:top-[20vh]" style={{ opacity: copyOpacity, y: copyY }}>
           <motion.p
             className="spec-label text-gold"
             initial={{ opacity: 0, y: 10 }}
@@ -146,19 +146,19 @@ export default function HeroCinema({ content }: { content: ShowcaseContent }) {
 
         {/* giant wordmark — parts around the plate on desktop */}
         <motion.div
-          className="pointer-events-none absolute inset-x-0 z-[5] flex select-none justify-center font-display font-light leading-[0.8] tracking-[-0.045em] text-ivory max-lg:bottom-[15vh] max-lg:flex-col max-lg:items-start max-lg:px-5 lg:top-1/2 lg:-translate-y-1/2"
+          className="pointer-events-none absolute inset-x-0 z-[5] flex select-none justify-center font-display font-light leading-[0.8] tracking-[-0.045em] text-ivory max-lg:bottom-[230px] sm:max-lg:bottom-[190px] max-lg:flex-col max-lg:items-start max-lg:px-5 lg:top-1/2 lg:-translate-y-1/2"
           style={desktop ? { y: wordY, scale: wordScale } : { opacity: mobileWordOpacity }}
         >
-          <motion.span className="block text-[23vw] lg:text-[13.5vw]" style={{ x: spreadL }}>
+          <motion.span className="block text-[17vw] sm:text-[18vw] lg:text-[13.5vw]" style={{ x: spreadL }}>
             <Word text="Griha" delay={0.2} />
           </motion.span>
-          <motion.span className="block text-[23vw] lg:ml-[2.5vw] lg:text-[13.5vw]" style={{ x: spreadR }}>
+          <motion.span className="block text-[17vw] sm:text-[18vw] lg:ml-[2.5vw] lg:text-[13.5vw]" style={{ x: spreadR }}>
             <Word text="Roopam" delay={0.42} className="italic text-gold" />
           </motion.span>
         </motion.div>
 
         {/* figure caption + bottom CTAs + slide controls */}
-        <div className="container-x absolute inset-x-0 bottom-6 z-20 flex flex-col gap-4 md:bottom-9 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end lg:gap-6">
+        <div className="container-x absolute inset-x-0 bottom-5 z-20 flex flex-col gap-3 md:bottom-9 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end lg:gap-6">
           <div className="hidden min-w-0 lg:block">
             <AnimatePresence mode="wait">
               <motion.div
@@ -183,12 +183,12 @@ export default function HeroCinema({ content }: { content: ShowcaseContent }) {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 1.0, ease: EASE }}
-            className="flex flex-wrap items-center gap-3 lg:justify-self-center"
+            className="flex flex-wrap items-center gap-2.5 sm:gap-3 lg:justify-self-center"
           >
             <Link
               href={content.cinemaPrimaryHref || "/contact"}
               data-cursor="Book"
-              className="tap-44 inline-flex items-center gap-3 rounded-full bg-gold px-7 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-chocolate shadow-[0_12px_32px_-12px_rgba(205,146,74,0.8)] transition-colors hover:bg-gold-bright"
+              className="tap-44 inline-flex items-center gap-3 rounded-full bg-gold px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-chocolate shadow-[0_12px_32px_-12px_rgba(205,146,74,0.8)] transition-colors hover:bg-gold-bright sm:px-7 sm:py-4 sm:text-[11px]"
             >
               {content.cinemaPrimaryLabel} →
             </Link>
@@ -198,7 +198,7 @@ export default function HeroCinema({ content }: { content: ShowcaseContent }) {
                 const el = document.getElementById("disciplines");
                 if (el) scrollToTarget(el);
               }}
-              className="tap-44 inline-flex items-center rounded-full border border-ivory/35 bg-[#1B0D0C]/40 px-7 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-ivory backdrop-blur-sm transition-colors hover:border-gold hover:text-gold"
+              className="tap-44 inline-flex items-center rounded-full border border-ivory/35 bg-[#1B0D0C]/40 px-5 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-ivory backdrop-blur-sm transition-colors hover:border-gold hover:text-gold sm:px-7 sm:py-4 sm:text-[11px]"
             >
               {content.cinemaSecondaryLabel}
             </button>
