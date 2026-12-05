@@ -121,6 +121,7 @@ export interface SiteSettings {
   mapEmbed: string;
   footerNote: string;
   navLinks: NavLink[];
+  serviceDropdownLinks: NavLink[];
   navCtaLabel: string;
   navCtaHref: string;
   footerExploreLinks: NavLink[];
@@ -222,6 +223,8 @@ export interface ContactPageContent {
   intro: string;
   formEyebrow: string;
   formHeading: string;
+  studioEyebrow: string;
+  studioHeading: string;
   projectTypeOptions: string[];
   budgetOptions: string[];
   submitLabel: string;
@@ -230,5 +233,40 @@ export interface ContactPageContent {
   successTitle: string;
   successBody: string;
   successResetLabel: string;
+  seo?: Seo;
+}
+
+export type BlogCategory =
+  | "Construction"
+  | "Interiors"
+  | "Architecture"
+  | "Project Management"
+  | "Guides";
+
+export interface BlogPost {
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  coverImage: string;
+  coverAlt: string;
+  category: BlogCategory;
+  author: string;
+  authorRole: string;
+  readTime: string;
+  publishedDate: string;
+  featured: boolean;
+  order: number;
+  seo?: Seo;
+}
+
+export interface BlogPageContent {
+  eyebrow: string;
+  title: string;
+  intro: string;
+  filterAllLabel: string;
+  emptyMessage: string;
+  detailBackLabel: string;
+  relatedHeading: string;
   seo?: Seo;
 }

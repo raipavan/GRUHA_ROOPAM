@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { Fraunces, Manrope } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
+import CustomCursor from "@/components/CustomCursor";
+import Preloader, { preloaderBootScript } from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
 import { getSiteSettings } from "@/lib/strapi";
 import "./globals.css";
@@ -69,16 +72,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = await getSiteSettings();
 
   return (
-    <html lang="en" className={`${fraunces.variable} ${manrope.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${manrope.variable}`} suppressHydrationWarning>
       <body className="grain bg-ivory text-chocolate">
+        <Script id="gr-preloader-boot" strategy="beforeInteractive">
+          {preloaderBootScript}
+        </Script>
+        <Preloader />
+        <CustomCursor />
         <SmoothScroll />
         <ScrollProgress />
         <Nav
           brandName={settings.brandName}
+          logoUrl={settings.logo}
           phone={settings.phone}
-          logo={settings.logo}
+          email={settings.email}
           links={settings.navLinks}
-          ctaLabel={settings.navCtaLabel}
+          serviceLinks={settings.serviceDropdownLinks}
+          ctaLabel={settings.navCtaLabel || "Book Private Viewing"}
           ctaHref={settings.navCtaHref}
           city={settings.city}
         />

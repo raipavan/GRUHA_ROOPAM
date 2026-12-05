@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
   trailingSlash: true,
   reactStrictMode: true,
   images: {
@@ -9,6 +8,9 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: "http", hostname: "localhost", port: "1337", pathname: "/uploads/**" },
       { protocol: "http", hostname: "127.0.0.1", port: "1337", pathname: "/uploads/**" },
+      { protocol: "https", hostname: "cms.griharoopam.com", pathname: "/uploads/**" },
+      { protocol: "https", hostname: "*.up.railway.app", pathname: "/uploads/**" },
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
     ],
   },
 };

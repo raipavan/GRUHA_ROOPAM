@@ -1,0 +1,53 @@
+{
+  "kind": "singleType",
+  "collectionName": "blog_pages",
+  "info": {
+    "singularName": "blog-page",
+    "pluralName": "blog-pages",
+    "displayName": "Blog Page",
+    "description": "Blog listing header, hero image, filter labels, article detail labels, and SEO."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "eyebrow": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "intro": {
+      "type": "text"
+    },
+    "heroImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "filterAllLabel": {
+      "type": "string",
+      "default": "All"
+    },
+    "emptyMessage": {
+      "type": "string"
+    },
+    "detailBackLabel": {
+      "type": "string",
+      "default": "All articles"
+    },
+    "relatedHeading": {
+      "type": "string",
+      "default": "Continue reading"
+    },
+    "seo": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.seo"
+    }
+  }
+}

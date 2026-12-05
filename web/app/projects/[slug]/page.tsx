@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProjectGallery from "@/components/projects/ProjectGallery";
+import { luxSrcSetFromUrl } from "@/lib/luxImages";
 import { getProject, getProjects, getProjectsPage } from "@/lib/strapi";
+
+export const revalidate = 15;
 
 export async function generateStaticParams() {
   const projects = await getProjects();
@@ -54,57 +57,49 @@ export default async function ProjectPage({
 
   return (
     <>
-      <section className="relative h-[72vh] min-h-[520px] w-full overflow-hidden bg-chocolate-deep">
+      <section data-nav-theme="dark" className="relative min-h-[100svh] w-full overflow-hidden bg-chocolate-deep text-ivory">
         <img
           src={project.cover}
+          srcSet={luxSrcSetFromUrl(project.cover)}
+          sizes="100vw"
           alt={`${project.title} — ${project.location}`}
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-chocolate-deep via-chocolate-deep/25 to-chocolate-deep/30" />
-        <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-chocolate-deep/80 via-chocolate-deep/35 to-transparent" />
-        <div className="container-x absolute inset-x-0 bottom-0 pb-12 md:pb-16">
-          <Link
-            href="/projects"
-            className="text-[10px] uppercase tracking-[0.2em] text-ivory/80 transition-colors hover:text-ivory"
-          >
-            {page.detailBackLabel}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1B0D0C] via-[#1B0D0C]/25 to-[#1B0D0C]/50" />
+        <div className="container-x relative flex min-h-[100svh] flex-col justify-end pb-10 pt-36 md:pb-14">
+          <Link href="/projects" className="spec-label text-ivory/70 transition-colors hover:text-gold">
+            ← {page.detailBackLabel}
           </Link>
-          <p className="eyebrow-light mt-8">{project.category}</p>
-          <h1 className="mt-3 max-w-4xl font-display text-5xl leading-[0.98] text-ivory md:text-7xl">
+          <p className="spec-label mt-10 text-gold">{project.category}</p>
+          <h1 className="mt-4 max-w-[14ch] font-display text-[clamp(2.8rem,1.2rem+5.6vw,7.5rem)] font-light leading-[0.94] tracking-[-0.035em]">
             {project.title}
           </h1>
+          <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-ivory/20 pt-7 md:grid-cols-4">
+            {meta.map((item) => (
+              <div key={item.label}>
+                <dt className="spec-label text-ivory/50">{item.label}</dt>
+                <dd className="mt-2 font-display text-xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="border-b border-line bg-sand/45">
-        <div className="container-x grid grid-cols-2 gap-6 py-9 md:grid-cols-4">
-          {meta.map((item) => (
-            <div key={item.label}>
-              <p className="text-[9px] uppercase tracking-[0.2em] text-gold-deep">{item.label}</p>
-              <p className="mt-2 text-sm text-chocolate">{item.value}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="bg-ivory py-16 md:py-24">
-        <div className="container-x grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
-            <p className="eyebrow">{page.detailBriefEyebrow}</p>
-            <h2 className="mt-5 font-display text-3xl leading-tight text-chocolate md:text-4xl">
+      <section data-nav-theme="light" className="bg-ivory py-[clamp(5rem,10vw,9rem)] text-chocolate">
+        <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <p className="spec-label text-olive">{page.detailBriefEyebrow}</p>
+            <h2 className="mt-5 font-display text-[clamp(1.9rem,1.3rem+1.9vw,3.2rem)] font-light leading-[1.06] tracking-[-0.02em]">
               {project.summary}
             </h2>
           </div>
-          <div className="md:col-span-7 md:col-start-6">
-            <p className="whitespace-pre-line text-base leading-relaxed text-taupe-deep">
-              {project.description}
-            </p>
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {project.highlights.map((highlight) => (
-                <li
-                  key={highlight}
-                  className="rounded-full border border-olive/30 bg-olive/10 px-4 py-1.5 text-[10px] uppercase tracking-[0.14em] text-olive"
-                >
+          <div className="lg:col-span-6 lg:col-start-7">
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-chocolate/75">{project.description}</p>
+            <ul className="mt-10 border-t border-chocolate/15">
+              {project.highlights.map((highlight, k) => (
+                <li key={highlight} className="flex items-baseline gap-4 border-b border-chocolate/10 py-3 text-sm">
+                  <span className="spec-label text-gold-deep">{String(k + 1).padStart(2, "0")}</span>
                   {highlight}
                 </li>
               ))}
@@ -113,25 +108,29 @@ export default async function ProjectPage({
         </div>
       </section>
 
-      <section className="bg-ivory pb-20 md:pb-28">
+      <section data-nav-theme="light" className="bg-ivory pb-[clamp(5rem,10vw,9rem)]">
         <div className="container-x">
           <ProjectGallery images={gallery} title={project.title} />
         </div>
       </section>
 
       {next && next.slug !== project.slug && (
-        <Link href={`/projects/${next.slug}`} className="group relative block overflow-hidden bg-chocolate">
+        <Link href={`/projects/${next.slug}`} data-nav-theme="dark" data-cursor="Next" className="group relative block overflow-hidden bg-chocolate-deep text-ivory">
           <img
             src={next.cover}
+            srcSet={luxSrcSetFromUrl(next.cover)}
+            sizes="100vw"
             alt={`Next project: ${next.title}`}
             loading="lazy"
-            className="h-[60vh] w-full object-cover opacity-60 transition-all duration-[1.6s] group-hover:scale-105 group-hover:opacity-70"
+            className="h-[80vh] w-full object-cover opacity-70 transition-all duration-[1.8s] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04] group-hover:opacity-85"
           />
-          <div className="absolute inset-0 bg-chocolate/55" />
-          <div className="container-x absolute inset-0 flex flex-col items-center justify-center text-center">
-            <p className="eyebrow-light">{page.detailNextEyebrow}</p>
-            <h2 className="mt-4 font-display text-4xl text-ivory md:text-6xl">{next.title}</h2>
-            <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-ivory/75">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1B0D0C]/85 via-[#1B0D0C]/30 to-[#1B0D0C]/40" />
+          <div className="container-x absolute inset-x-0 bottom-0 pb-12 md:pb-16">
+            <p className="spec-label text-gold">{page.detailNextEyebrow}</p>
+            <h2 className="mt-4 font-display text-[clamp(2.4rem,1.2rem+4.4vw,6rem)] font-light leading-[0.95] tracking-[-0.03em]">
+              {next.title} <span className="inline-block transition-transform duration-500 group-hover:translate-x-3">→</span>
+            </h2>
+            <p className="spec-label mt-3 text-ivory/60">
               {next.location} · {next.year}
             </p>
           </div>

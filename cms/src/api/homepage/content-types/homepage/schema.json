@@ -5,7 +5,7 @@
     "singularName": "homepage",
     "pluralName": "homepages",
     "displayName": "Homepage",
-    "description": "Hero copy, construction stages, trust strip, marquee, section headings, craft items, stats, and FAQs."
+    "description": "Homepage: cinema hero slides, disciplines, selected work, site-to-sanctuary collage, build stack, testimonials, FAQs and CTA."
   },
   "options": {
     "draftAndPublish": true
@@ -153,6 +153,119 @@
       "type": "component",
       "repeatable": false,
       "component": "shared.seo"
+    },
+    "visionEyebrow": {
+      "type": "string"
+    },
+    "visionTitle": {
+      "type": "string"
+    },
+    "visionBody": {
+      "type": "text"
+    },
+    "visionPoints": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.stat"
+    },
+    "visionImage": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": [
+        "images"
+      ]
+    },
+    "visionCaption": {
+      "type": "string"
+    },
+    "visionTag": {
+      "type": "string"
+    },
+    "flagshipHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "lifestyleHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "blueprintHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "blueprintNote": {
+      "type": "string"
+    },
+    "cinemaEyebrow": {
+      "type": "string"
+    },
+    "cinemaTitle": {
+      "type": "string"
+    },
+    "cinemaPrimaryLabel": {
+      "type": "string"
+    },
+    "cinemaPrimaryHref": {
+      "type": "string"
+    },
+    "cinemaSecondaryLabel": {
+      "type": "string"
+    },
+    "cinemaPlateCaption": {
+      "type": "string"
+    },
+    "heroSlides": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.showcase-item"
+    },
+    "disciplinesHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "disciplines": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.discipline"
+    },
+    "workHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "workCategories": {
+      "type": "json"
+    },
+    "workItems": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.showcase-item"
+    },
+    "sanctuaryEyebrow": {
+      "type": "string"
+    },
+    "sanctuaryStatement": {
+      "type": "text"
+    },
+    "sanctuaryTiles": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.showcase-item"
+    },
+    "buildHeading": {
+      "type": "component",
+      "repeatable": false,
+      "component": "shared.section-heading"
+    },
+    "buildSteps": {
+      "type": "component",
+      "repeatable": true,
+      "component": "shared.build-step"
     }
   }
 }

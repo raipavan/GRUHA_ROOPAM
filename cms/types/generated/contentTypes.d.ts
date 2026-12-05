@@ -497,6 +497,7 @@ export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     eyebrow: Schema.Attribute.String;
+    heroImage: Schema.Attribute.Media<'images'>;
     heroIntro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -528,6 +529,98 @@ export interface ApiAboutPageAboutPage extends Struct.SingleTypeSchema {
   };
 }
 
+export interface ApiBlogPageBlogPage extends Struct.SingleTypeSchema {
+  collectionName: 'blog_pages';
+  info: {
+    description: 'Blog listing header, hero image, filter labels, article detail labels, and SEO.';
+    displayName: 'Blog Page';
+    pluralName: 'blog-pages';
+    singularName: 'blog-page';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    detailBackLabel: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'All articles'>;
+    emptyMessage: Schema.Attribute.String;
+    eyebrow: Schema.Attribute.String;
+    filterAllLabel: Schema.Attribute.String & Schema.Attribute.DefaultTo<'All'>;
+    heroImage: Schema.Attribute.Media<'images'>;
+    intro: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::blog-page.blog-page'
+    > &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    relatedHeading: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Continue reading'>;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    title: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
+export interface ApiBlogPostBlogPost extends Struct.CollectionTypeSchema {
+  collectionName: 'blog_posts';
+  info: {
+    description: 'Journal articles, construction guides, and architectural essays managed in Strapi.';
+    displayName: 'Blog Post';
+    pluralName: 'blog-posts';
+    singularName: 'blog-post';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    author: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Griha Roopam Studio'>;
+    authorRole: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Editorial Team'>;
+    category: Schema.Attribute.Enumeration<
+      [
+        'Construction',
+        'Interiors',
+        'Architecture',
+        'Project Management',
+        'Guides',
+      ]
+    > &
+      Schema.Attribute.DefaultTo<'Architecture'>;
+    content: Schema.Attribute.RichText & Schema.Attribute.Required;
+    coverImage: Schema.Attribute.Media<'images'>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    excerpt: Schema.Attribute.Text & Schema.Attribute.Required;
+    featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::blog-post.blog-post'
+    > &
+      Schema.Attribute.Private;
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<1>;
+    publishedAt: Schema.Attribute.DateTime;
+    publishedDate: Schema.Attribute.Date;
+    readTime: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'5 min read'>;
+    seo: Schema.Attribute.Component<'shared.seo', false>;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiContactPageContactPage extends Struct.SingleTypeSchema {
   collectionName: 'contact_pages';
   info: {
@@ -547,6 +640,7 @@ export interface ApiContactPageContactPage extends Struct.SingleTypeSchema {
     eyebrow: Schema.Attribute.String;
     formEyebrow: Schema.Attribute.String;
     formHeading: Schema.Attribute.String;
+    heroImage: Schema.Attribute.Media<'images'>;
     intro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -558,6 +652,8 @@ export interface ApiContactPageContactPage extends Struct.SingleTypeSchema {
     publishedAt: Schema.Attribute.DateTime;
     replyNote: Schema.Attribute.String;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    studioEyebrow: Schema.Attribute.String;
+    studioHeading: Schema.Attribute.String;
     submitLabel: Schema.Attribute.String;
     successBody: Schema.Attribute.Text;
     successEyebrow: Schema.Attribute.String;
@@ -610,7 +706,7 @@ export interface ApiEnquiryEnquiry extends Struct.CollectionTypeSchema {
 export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
   collectionName: 'homepages';
   info: {
-    description: 'Hero copy, construction stages, trust strip, marquee, section headings, craft items, stats, and FAQs.';
+    description: 'Homepage: cinema hero slides, disciplines, selected work, site-to-sanctuary collage, build stack, testimonials, FAQs and CTA.';
     displayName: 'Homepage';
     pluralName: 'homepages';
     singularName: 'homepage';
@@ -619,6 +715,19 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    blueprintHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
+    blueprintNote: Schema.Attribute.String;
+    buildHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+    buildSteps: Schema.Attribute.Component<'shared.build-step', true>;
+    cinemaEyebrow: Schema.Attribute.String;
+    cinemaPlateCaption: Schema.Attribute.String;
+    cinemaPrimaryHref: Schema.Attribute.String;
+    cinemaPrimaryLabel: Schema.Attribute.String;
+    cinemaSecondaryLabel: Schema.Attribute.String;
+    cinemaTitle: Schema.Attribute.String;
     craftHeading: Schema.Attribute.Component<'shared.section-heading', false>;
     craftItems: Schema.Attribute.Component<'shared.numbered-item', true>;
     craftTagline: Schema.Attribute.String;
@@ -629,6 +738,11 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     ctaHref: Schema.Attribute.String & Schema.Attribute.DefaultTo<'/contact'>;
     ctaImage: Schema.Attribute.Media<'images'>;
     ctaLabel: Schema.Attribute.String;
+    disciplines: Schema.Attribute.Component<'shared.discipline', true>;
+    disciplinesHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     eyebrow: Schema.Attribute.String;
     faqHeading: Schema.Attribute.Component<'shared.section-heading', false>;
     faqs: Schema.Attribute.Component<'shared.faq', true>;
@@ -636,10 +750,15 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
       'shared.section-heading',
       false
     >;
+    flagshipHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     heroPoster: Schema.Attribute.Media<'images'>;
     heroSecondaryCtaHref: Schema.Attribute.String &
       Schema.Attribute.DefaultTo<'/projects'>;
     heroSecondaryCtaLabel: Schema.Attribute.String;
+    heroSlides: Schema.Attribute.Component<'shared.showcase-item', true>;
     heroStages: Schema.Attribute.Component<'shared.hero-stage', true>;
     heroVideo: Schema.Attribute.Media<'videos'>;
     interiorsBody: Schema.Attribute.Text;
@@ -649,6 +768,10 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     introBody: Schema.Attribute.Text;
     introEyebrow: Schema.Attribute.String;
     introTitle: Schema.Attribute.String;
+    lifestyleHeading: Schema.Attribute.Component<
+      'shared.section-heading',
+      false
+    >;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
@@ -658,6 +781,9 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     marqueeWords: Schema.Attribute.JSON;
     processHeading: Schema.Attribute.Component<'shared.section-heading', false>;
     publishedAt: Schema.Attribute.DateTime;
+    sanctuaryEyebrow: Schema.Attribute.String;
+    sanctuaryStatement: Schema.Attribute.Text;
+    sanctuaryTiles: Schema.Attribute.Component<'shared.showcase-item', true>;
     scrollHint: Schema.Attribute.String;
     seo: Schema.Attribute.Component<'shared.seo', false>;
     servicesHeading: Schema.Attribute.Component<
@@ -675,6 +801,16 @@ export interface ApiHomepageHomepage extends Struct.SingleTypeSchema {
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    visionBody: Schema.Attribute.Text;
+    visionCaption: Schema.Attribute.String;
+    visionEyebrow: Schema.Attribute.String;
+    visionImage: Schema.Attribute.Media<'images'>;
+    visionPoints: Schema.Attribute.Component<'shared.stat', true>;
+    visionTag: Schema.Attribute.String;
+    visionTitle: Schema.Attribute.String;
+    workCategories: Schema.Attribute.JSON;
+    workHeading: Schema.Attribute.Component<'shared.section-heading', false>;
+    workItems: Schema.Attribute.Component<'shared.showcase-item', true>;
   };
 }
 
@@ -775,6 +911,7 @@ export interface ApiProjectsPageProjectsPage extends Struct.SingleTypeSchema {
     emptyMessage: Schema.Attribute.String;
     eyebrow: Schema.Attribute.String;
     filterAllLabel: Schema.Attribute.String;
+    heroImage: Schema.Attribute.Media<'images'>;
     intro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -846,6 +983,7 @@ export interface ApiServicesPageServicesPage extends Struct.SingleTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     eyebrow: Schema.Attribute.String;
+    heroImage: Schema.Attribute.Media<'images'>;
     intro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -906,11 +1044,69 @@ export interface ApiSiteSettingSiteSetting extends Struct.SingleTypeSchema {
     phone: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     seo: Schema.Attribute.Component<'shared.seo', false>;
+    serviceDropdownLinks: Schema.Attribute.Component<'shared.link', true>;
     tagline: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     whatsapp: Schema.Attribute.String;
+  };
+}
+
+export interface ApiSpaceSpace extends Struct.CollectionTypeSchema {
+  collectionName: 'spaces';
+  info: {
+    description: 'Villa zones for the flagship gallery, lifestyle carousel and blueprint explorer';
+    displayName: 'Space';
+    pluralName: 'spaces';
+    singularName: 'space';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    alt: Schema.Attribute.String;
+    areaSqft: Schema.Attribute.Integer;
+    body: Schema.Attribute.Text;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    dimensions: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::space.space'> &
+      Schema.Attribute.Private;
+    materials: Schema.Attribute.Component<'shared.spec', true>;
+    order: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    planX: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 100;
+          min: 0;
+        },
+        number
+      >;
+    planY: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 100;
+          min: 0;
+        },
+        number
+      >;
+    projectSlug: Schema.Attribute.String;
+    publishedAt: Schema.Attribute.DateTime;
+    shortTitle: Schema.Attribute.String;
+    slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    tagline: Schema.Attribute.String;
+    tags: Schema.Attribute.JSON;
+    tier: Schema.Attribute.Enumeration<['flagship', 'lifestyle']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'lifestyle'>;
+    title: Schema.Attribute.String & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
   };
 }
 
@@ -1517,6 +1713,8 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::about-page.about-page': ApiAboutPageAboutPage;
+      'api::blog-page.blog-page': ApiBlogPageBlogPage;
+      'api::blog-post.blog-post': ApiBlogPostBlogPost;
       'api::contact-page.contact-page': ApiContactPageContactPage;
       'api::enquiry.enquiry': ApiEnquiryEnquiry;
       'api::homepage.homepage': ApiHomepageHomepage;
@@ -1526,6 +1724,7 @@ declare module '@strapi/strapi' {
       'api::service.service': ApiServiceService;
       'api::services-page.services-page': ApiServicesPageServicesPage;
       'api::site-setting.site-setting': ApiSiteSettingSiteSetting;
+      'api::space.space': ApiSpaceSpace;
       'api::team-member.team-member': ApiTeamMemberTeamMember;
       'api::testimonial.testimonial': ApiTestimonialTestimonial;
       'plugin::content-releases.release': PluginContentReleasesRelease;

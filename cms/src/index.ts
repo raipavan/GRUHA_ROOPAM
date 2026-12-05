@@ -1,4 +1,6 @@
 import type { Core } from "@strapi/strapi";
+import { heroStages, LEGACY_HERO_TITLE, luxeHomepage, spaces } from "./seed/luxe";
+import { showcaseHomepage, showcasePopulate } from "./seed/showcase";
 
 const projects = [
   {
@@ -258,7 +260,13 @@ const siteSetting = {
     { label: "Projects", href: "/projects", external: false },
     { label: "Services", href: "/services", external: false },
     { label: "About Us", href: "/about", external: false },
+    { label: "Blog", href: "/blog", external: false },
     { label: "Contact", href: "/contact", external: false },
+  ],
+  serviceDropdownLinks: [
+    { label: "Interior Design & Build", href: "/services#interiors", external: false },
+    { label: "Construction (Civil)", href: "/services#construction", external: false },
+    { label: "Project Management Consultancy", href: "/services#project-management", external: false },
   ],
   navCtaLabel: "Let's talk",
   navCtaHref: "/contact",
@@ -266,6 +274,7 @@ const siteSetting = {
     { label: "Projects", href: "/projects", external: false },
     { label: "Services", href: "/services", external: false },
     { label: "About Us", href: "/about", external: false },
+    { label: "Blog", href: "/blog", external: false },
     { label: "Contact", href: "/contact", external: false },
   ],
   footerServices: [
@@ -551,6 +560,8 @@ const contactPage = {
     "A site visit is free and there is no obligation. Bring your drawings, your questions, or just a rough idea — we will tell you honestly what is possible.",
   formEyebrow: "Project enquiry",
   formHeading: "Start with a conversation.",
+  studioEyebrow: "The studio",
+  studioHeading: "Visit us, or we'll come to your *site.*",
   projectTypeOptions: ["New home", "Interiors", "Commercial", "Renovation", "Something else"],
   budgetOptions: ["To be discussed", "Under ₹50L", "₹50L – ₹1Cr", "₹1Cr – ₹3Cr", "₹3Cr+"],
   submitLabel: "Send enquiry",
@@ -566,6 +577,127 @@ const contactPage = {
       "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
   },
 };
+
+const blogPage = {
+  eyebrow: "Journal",
+  title: "Notes from site & studio.",
+  intro:
+    "Field notes on civil construction, bespoke interiors, architectural planning and honest project management.",
+  filterAllLabel: "All",
+  emptyMessage: "No articles in this category yet.",
+  detailBackLabel: "All articles",
+  relatedHeading: "Continue reading",
+  seo: {
+    metaTitle: "Blog",
+    metaDescription:
+      "Essays, technical guides and field notes from Griha Roopam on residential construction, interior design and turnkey project delivery.",
+  },
+};
+
+const blogPosts = [
+  {
+    title: "Why Structure and Interiors Belong Under One Contract",
+    slug: "why-structure-and-interiors-belong-under-one-contract",
+    category: "Architecture",
+    author: "Arjun Varma",
+    authorRole: "Principal Architect",
+    readTime: "5 min read",
+    publishedDate: "2026-11-18",
+    featured: true,
+    order: 1,
+    excerpt:
+      "Most residential delays happen in the handoff between the civil contractor and the interior decorator. When one team draws and builds both, walls never need breaking twice.",
+    content: `Every homeowner has heard the same story: the structural shell finishes two months late, and the interior contractor walks onto site only to start chiselling newly plastered brick for concealed lighting, AC drains and wardrobe niches.
+
+## The cost of the split handoff
+
+When architecture, civil construction and interior fit-out sit in separate contracts, no one owns the tolerance between them. Floor levels shift by twenty millimetres, electrical conduits miss joinery elevations, and waterproofing gets punctured before the stone is even ordered.
+
+## Designing the whole house at schematic stage
+
+At Griha Roopam, our interior designers sit at the table before the excavation begins. Electrical loops, slab drops for wet areas, ceiling cove recesses and heavy-joinery blocking are built straight into the structural RCC drawings.
+
+- Fewer site variations and zero rework on fresh masonry
+- Consistent material language from exterior stone to interior brass
+- One weekly site review and one accountable handover date
+
+The result is quieter engineering, cleaner lines and a home that arrives ready to live in.`,
+  },
+  {
+    title: "Foundation to Roof Slab: Five Civil Checks Every Homeowner Should Ask For",
+    slug: "foundation-to-roof-slab-five-civil-checks",
+    category: "Construction",
+    author: "Vikram Reddy",
+    authorRole: "Construction Director",
+    readTime: "6 min read",
+    publishedDate: "2026-11-04",
+    featured: false,
+    order: 2,
+    excerpt:
+      "Before marble or teak arrives on site, your home's longevity is decided in soil testing, rebar lapping and concrete curing. Here is what our engineers sign off every week.",
+    content: `Great interiors cannot rescue weak civil work. Before a single tile is laid, five technical checkpoints determine how a structure performs twenty monsoons from now.
+
+## 1. Site-specific soil bearing capacity (SBC)
+Never size footings from a neighbour's plot. Soil strata vary dramatically even across adjacent streets; a lab-verified SBC report sets footing depth and steel tonnage accurately.
+
+## 2. Rebar grade, cover blocks and lapping
+Every column cage should hold true cover blocks—never broken brick—so moisture never reaches the steel. Staggered lap zones prevent stress concentration at floor junctions.
+
+## 3. Design-mix concrete & 7/28-day cube tests
+Using RMC or weigh-batched M25 design mix with logged slump and cube crushing strength removes guesswork from slab pours.
+
+## 4. Disciplined water curing
+No chemical compound replaces fourteen full days of ponded slab curing and hessian-wrapped columns.
+
+## 5. Pre-plaster pressure testing of concealed plumbing
+Every concealed line is pressure-tested to 10 bar for twenty-four hours before chase-filling.`,
+  },
+  {
+    title: "Designing Warm Minimalist Interiors That Age Over Decades",
+    slug: "designing-warm-minimalist-interiors-that-age",
+    category: "Interiors",
+    author: "Lakshmi Iyer",
+    authorRole: "Head of Interiors",
+    readTime: "4 min read",
+    publishedDate: "2026-10-19",
+    featured: false,
+    order: 3,
+    excerpt:
+      "A house shouldn't peak on handover day. How honed stone, oiled Burma teak and honest lime plaster gather patina instead of wear.",
+    content: `Glossy laminates and trend-driven false ceilings look dated within five years. We build interior palettes around materials that absorb morning light and reward daily touch.
+
+## Honest timber over synthetic veneers
+Solid Burma teak rails, fluted oak cabinetry finished in natural oil, and unlacquered brass hardware deepen in tone rather than peeling at the edges.
+
+## Layered architectural lighting
+Instead of flooding ceilings with stark downlights, we pair concealed perimeter coves, warm 2700 K task spots and low-glare reading lamps so rooms shift effortlessly from bright workdays to quiet evenings.
+
+> Good interiors feel inevitable—like every piece of stone and joinery grew out of the architecture itself.`,
+  },
+  {
+    title: "How Independent Project Management Consultancy Protects Budget and Schedule",
+    slug: "how-project-management-consultancy-protects-budget-and-schedule",
+    category: "Project Management",
+    author: "Sneha Kulkarni",
+    authorRole: "Project Manager",
+    readTime: "5 min read",
+    publishedDate: "2026-10-02",
+    featured: false,
+    order: 4,
+    excerpt:
+      "Already working with an external architect? Here is how structured BOQ verification, milestone billing and weekly site audits keep execution transparent.",
+    content: `Even the clearest set of architectural drawings can drift in cost and timeline when dozens of vendors work without tight sequencing.
+
+## Line-item BOQ clarity before tender
+We translate working drawings into measurable quantities—steel, cement, stone, MEP and joinery—so vendor quotes compare apples to apples with zero hidden allowances.
+
+## Critical-path scheduling
+Electrical first-fix, HVAC ducting, waterproofing pond tests and facade scaffolding must interlock cleanly. Missing one sequence cascades into weeks of idle labour.
+
+## Owner-first reporting
+Every Friday, clients receive certified stage bills, site photographs, cube-test logs and a rolling three-week look-ahead—especially valuable for families supervising builds remotely.`,
+  },
+];
 
 const allowPublic = async (strapi: Core.Strapi, actions: string[]) => {
   const role = await strapi.db
@@ -655,6 +787,72 @@ const backfillSingle = async (
   }
 };
 
+const ensureNavLink = async (
+  strapi: Core.Strapi,
+  field: "navLinks" | "footerExploreLinks",
+  item: { label: string; href: string; external: boolean },
+  insertBeforeHref?: string,
+) => {
+  const uid = "api::site-setting.site-setting";
+  const existing = await (strapi.documents as any)(uid).findFirst({
+    status: "published",
+    populate: { navLinks: true, footerExploreLinks: true },
+  });
+  if (!existing) return;
+
+  const list = Array.isArray(existing[field]) ? existing[field] : [];
+  if (list.some((link: { href?: string }) => link?.href === item.href)) return;
+
+  const cleaned = list.map((link: { label: string; href: string; external?: boolean }) => ({
+    label: link.label,
+    href: link.href,
+    external: Boolean(link.external),
+  }));
+  const idx = insertBeforeHref
+    ? cleaned.findIndex((link: { href: string }) => link.href === insertBeforeHref)
+    : -1;
+  if (idx >= 0) {
+    cleaned.splice(idx, 0, item);
+  } else {
+    cleaned.push(item);
+  }
+
+  try {
+    await (strapi.documents as any)(uid).update({
+      documentId: existing.documentId,
+      data: { [field]: cleaned },
+      status: "published",
+    });
+    strapi.log.info(`[seed] Added ${item.label} (${item.href}) to site-setting.${field}`);
+  } catch (error) {
+    strapi.log.error(`[seed] Failed to update site-setting.${field}`, error);
+  }
+};
+
+/**
+ * One-off content migration: the hero footage changed from Kerala stills to a
+ * portrait construction reveal. Replace the stage copy only while it is still
+ * the untouched original, so editor changes are never overwritten.
+ */
+const migrateHeroStages = async (strapi: Core.Strapi) => {
+  const uid = "api::homepage.homepage";
+  const existing = await (strapi.documents as any)(uid).findFirst({
+    status: "published",
+    populate: { heroStages: true },
+  });
+  if (!existing || existing.heroStages?.[0]?.title !== LEGACY_HERO_TITLE) return;
+  try {
+    await (strapi.documents as any)(uid).update({
+      documentId: existing.documentId,
+      data: { heroStages },
+      status: "published",
+    });
+    strapi.log.info("[seed] Migrated hero stage copy to the construction reveal");
+  } catch (error) {
+    strapi.log.error("[seed] Failed to migrate hero stages", error);
+  }
+};
+
 export default {
   register() {},
 
@@ -676,14 +874,32 @@ export default {
       "api::projects-page.projects-page.find",
       "api::services-page.services-page.find",
       "api::contact-page.contact-page.find",
+      "api::blog-page.blog-page.find",
+      "api::blog-post.blog-post.find",
+      "api::blog-post.blog-post.findOne",
       "api::enquiry.enquiry.create",
+      "api::space.space.find",
+      "api::space.space.findOne",
     ]);
 
     await backfillSingle(strapi, "api::site-setting.site-setting", siteSetting, {
       navLinks: true,
+      serviceDropdownLinks: true,
       footerExploreLinks: true,
       seo: true,
     });
+    await ensureNavLink(
+      strapi,
+      "navLinks",
+      { label: "Blog", href: "/blog", external: false },
+      "/contact",
+    );
+    await ensureNavLink(
+      strapi,
+      "footerExploreLinks",
+      { label: "Blog", href: "/blog", external: false },
+      "/contact",
+    );
     await backfillSingle(strapi, "api::homepage.homepage", homepage, {
       heroStages: true,
       trustPoints: true,
@@ -708,12 +924,26 @@ export default {
     await backfillSingle(strapi, "api::projects-page.projects-page", projectsPage, { seo: true });
     await backfillSingle(strapi, "api::services-page.services-page", servicesPage, { seo: true });
     await backfillSingle(strapi, "api::contact-page.contact-page", contactPage, { seo: true });
+    await backfillSingle(strapi, "api::blog-page.blog-page", blogPage, { seo: true });
 
     await seedCollection(strapi, "api::project.project", projects);
     await seedCollection(strapi, "api::service.service", services);
     await seedCollection(strapi, "api::process-step.process-step", processSteps);
     await seedCollection(strapi, "api::testimonial.testimonial", testimonials);
     await seedCollection(strapi, "api::team-member.team-member", team);
+    await seedCollection(strapi, "api::space.space", spaces);
+    await seedCollection(strapi, "api::blog-post.blog-post", blogPosts);
+
+    // Luxe redesign: new homepage sections (fills empty fields only).
+    await backfillSingle(strapi, "api::homepage.homepage", luxeHomepage, {
+      visionPoints: true,
+      flagshipHeading: true,
+      lifestyleHeading: true,
+      blueprintHeading: true,
+    });
+    // Showcase redesign: cinema hero, disciplines, work rail, collage, build stack.
+    await backfillSingle(strapi, "api::homepage.homepage", showcaseHomepage, showcasePopulate);
+    await migrateHeroStages(strapi);
 
     strapi.log.info("[seed] Griha Roopam CMS ready.");
   },
