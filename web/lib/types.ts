@@ -70,6 +70,7 @@ export interface Service {
   description: string;
   deliverables: string[];
   image?: string;
+  gallery?: string[];
   order: number;
 }
 

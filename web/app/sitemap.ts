@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getBlogPosts, getProjects } from "@/lib/strapi";
+import { getBlogPosts, getProjects, getServices } from "@/lib/strapi";
 
 const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [projects, posts] = await Promise.all([getProjects(), getBlogPosts()]);
+  const [projects, posts, services] = await Promise.all([getProjects(), getBlogPosts(), getServices()]);
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: base, changeFrequency: "monthly", priority: 1 },
@@ -14,6 +14,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/contact`, changeFrequency: "yearly", priority: 0.7 },
   ];
+
+  const serviceRoutes: MetadataRoute.Sitemap = services.map((service) => ({
+    url: `${base}/services/${service.slug}`,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({
     url: `${base}/projects/${project.slug}`,
@@ -27,5 +33,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...projectRoutes, ...blogRoutes];
+  return [...staticRoutes, ...serviceRoutes, ...projectRoutes, ...blogRoutes];
 }

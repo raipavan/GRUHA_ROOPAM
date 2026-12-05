@@ -145,6 +145,33 @@ const services = [
     deliverables: ["Cost control", "Vendor coordination", "Schedule tracking", "Owner reporting"],
     order: 6,
   },
+  {
+    title: "Interior Design & Build",
+    slug: "interior-design-and-build",
+    summary: "Bespoke residential & studio interiors — designed, fabricated and installed by one workshop.",
+    description:
+      "We carry architectural clarity inside: spatial planning, custom Burma-teak joinery, natural stone masonry, layered lighting and turnkey soft furnishing delivered end to end.",
+    deliverables: ["Space planning & 3D views", "Bespoke joinery & wardrobes", "Stone, wood & lighting design", "Turnkey installation & styling"],
+    order: 7,
+  },
+  {
+    title: "Construction (Civil)",
+    slug: "construction-civil",
+    summary: "End-to-end civil & structural construction with in-house engineers and vetted crews.",
+    description:
+      "Soil investigation, RCC foundations, multi-storey framing, masonry, MEP and waterproofing executed under strict line-item BOQs, cube tests and weekly progress reporting.",
+    deliverables: ["Soil test & structural engineering", "RCC frame & slabs", "Masonry, waterproofing & MEP", "Weekly site supervision & QA"],
+    order: 8,
+  },
+  {
+    title: "Project Management Consultancy",
+    slug: "project-management-consultancy",
+    summary: "Owner-side project management protecting cost, quality and delivery timelines.",
+    description:
+      "For clients with an existing design team, our project managers lead BOQ benchmarking, contractor tendering, site quality audits, stage-bill certification and critical-path scheduling.",
+    deliverables: ["BOQ estimation & tendering", "Contractor & vendor audits", "Milestone cost & schedule control", "Weekly client reporting"],
+    order: 9,
+  },
 ];
 
 const processSteps = [
@@ -246,15 +273,15 @@ const siteSetting = {
   brandName: "GRIHA ROOPAM",
   brandMark: "GR",
   tagline: "Design · Build · Belong",
-  phone: "+91 90000 00000",
-  email: "hello@griharoopam.com",
-  address: "Plot 42, Road No. 12, Banjara Hills",
-  city: "Hyderabad, Telangana 500034",
+  phone: "+91 9110409979",
+  email: "info@griharoopam.com",
+  address: "8th Main, 13th A Cross, Judicial Layout, GKVK Post",
+  city: "Bengaluru - 560065",
   hours: "Monday – Saturday, 9:30 – 18:30",
   instagram: "https://instagram.com/griharoopam",
-  whatsapp: "https://wa.me/919000000000",
+  whatsapp: "https://wa.me/919110409979",
   mapEmbed:
-    "https://maps.google.com/maps?q=Banjara%20Hills%20Hyderabad&t=&z=13&ie=UTF8&iwloc=&output=embed",
+    "https://maps.google.com/maps?q=Judicial%20Layout%2C%20GKVK%20Post%2C%20Bengaluru%20560065&t=&z=15&ie=UTF8&iwloc=&output=embed",
   footerNote: "Architecture, construction and interiors — under one roof.",
   navLinks: [
     { label: "Projects", href: "/projects", external: false },
@@ -264,9 +291,9 @@ const siteSetting = {
     { label: "Contact", href: "/contact", external: false },
   ],
   serviceDropdownLinks: [
-    { label: "Interior Design & Build", href: "/services#interiors", external: false },
-    { label: "Construction (Civil)", href: "/services#construction", external: false },
-    { label: "Project Management Consultancy", href: "/services#project-management", external: false },
+    { label: "Interior Design & Build", href: "/services/interior-design-and-build", external: false },
+    { label: "Construction (Civil)", href: "/services/construction-civil", external: false },
+    { label: "Project Management Consultancy", href: "/services/project-management-consultancy", external: false },
   ],
   navCtaLabel: "Let's talk",
   navCtaHref: "/contact",
@@ -787,6 +814,66 @@ const backfillSingle = async (
   }
 };
 
+const syncSiteContactAndDropdown = async (strapi: Core.Strapi) => {
+  const uid = "api::site-setting.site-setting";
+  const existing = await (strapi.documents as any)(uid).findFirst({
+    status: "published",
+    populate: { serviceDropdownLinks: true },
+  });
+  if (!existing) return;
+
+  const patch: Record<string, unknown> = {};
+  if (existing.email === "hello@griharoopam.com") patch.email = siteSetting.email;
+  if (existing.phone === "+91 90000 00000") patch.phone = siteSetting.phone;
+  if (existing.whatsapp === "https://wa.me/919000000000") patch.whatsapp = siteSetting.whatsapp;
+  if (existing.address === "Plot 42, Road No. 12, Banjara Hills") patch.address = siteSetting.address;
+  if (existing.city === "Hyderabad, Telangana 500034") patch.city = siteSetting.city;
+  if (typeof existing.mapEmbed === "string" && existing.mapEmbed.includes("Banjara%20Hills")) {
+    patch.mapEmbed = siteSetting.mapEmbed;
+  }
+
+  const dropdown = Array.isArray(existing.serviceDropdownLinks) ? existing.serviceDropdownLinks : [];
+  if (dropdown.length === 0 || dropdown.some((item: { href?: string }) => item?.href?.includes("/services#"))) {
+    patch.serviceDropdownLinks = siteSetting.serviceDropdownLinks;
+  }
+
+  if (Object.keys(patch).length > 0) {
+    try {
+      await (strapi.documents as any)(uid).update({
+        documentId: existing.documentId,
+        data: patch,
+        status: "published",
+      });
+      strapi.log.info(`[seed] Synced contact details / service dropdown on site-setting`);
+    } catch (error) {
+      strapi.log.error("[seed] Failed to sync site-setting contact details", error);
+    }
+  }
+};
+
+const ensureServicesBySlug = async (
+  strapi: Core.Strapi,
+  rows: Record<string, unknown>[],
+) => {
+  const uid = "api::service.service";
+  for (const row of rows) {
+    const slug = String(row.slug ?? "");
+    if (!slug) continue;
+    const found = await (strapi.documents as any)(uid).findMany({
+      filters: { slug },
+      limit: 1,
+    });
+    if (found.length === 0) {
+      try {
+        await (strapi.documents as any)(uid).create({ data: row, status: "published" });
+        strapi.log.info(`[seed] Created service ${slug}`);
+      } catch (error) {
+        strapi.log.error(`[seed] Failed to create service ${slug}`, error);
+      }
+    }
+  }
+};
+
 const ensureNavLink = async (
   strapi: Core.Strapi,
   field: "navLinks" | "footerExploreLinks",
@@ -900,6 +987,7 @@ export default {
       { label: "Blog", href: "/blog", external: false },
       "/contact",
     );
+    await syncSiteContactAndDropdown(strapi);
     await backfillSingle(strapi, "api::homepage.homepage", homepage, {
       heroStages: true,
       trustPoints: true,
@@ -928,6 +1016,7 @@ export default {
 
     await seedCollection(strapi, "api::project.project", projects);
     await seedCollection(strapi, "api::service.service", services);
+    await ensureServicesBySlug(strapi, services.slice(6));
     await seedCollection(strapi, "api::process-step.process-step", processSteps);
     await seedCollection(strapi, "api::testimonial.testimonial", testimonials);
     await seedCollection(strapi, "api::team-member.team-member", team);

@@ -250,6 +250,7 @@ function mapProject(row: AnyRecord, index: number): Project {
 function mapService(row: AnyRecord, index: number): Service {
   const slug = row.slug ?? String(row.documentId ?? row.id ?? index);
   const fallback = seedServices.find((service) => service.slug === slug) ?? seedServices[index % seedServices.length];
+  const gallery = mediaList(row.gallery);
   return {
     slug,
     title: row.title ?? fallback.title,
@@ -257,6 +258,7 @@ function mapService(row: AnyRecord, index: number): Service {
     description: row.description ?? fallback.description,
     deliverables: Array.isArray(row.deliverables) ? row.deliverables : fallback.deliverables,
     image: mediaUrl(row.image) ?? fallback.image,
+    gallery: gallery.length ? gallery : fallback.gallery,
     order: row.order ?? fallback.order,
   };
 }
@@ -425,10 +427,19 @@ export async function getProject(slug: string): Promise<Project | null> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  const payload = await api<{ data: AnyRecord[] }>("services?populate[image]=true&sort=order:asc");
+  const payload = await api<{ data: AnyRecord[] }>("services?populate[image]=true&populate[gallery]=true&sort=order:asc");
   const rows = payload?.data;
   if (!rows?.length) return [...seedServices].sort((a, b) => a.order - b.order);
   return rows.map(mapService);
+}
+
+export async function getService(slug: string): Promise<Service | null> {
+  const payload = await api<{ data: AnyRecord[] }>(
+    `services?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[image]=true&populate[gallery]=true`,
+  );
+  const row = payload?.data?.[0];
+  if (row) return mapService(row, 0);
+  return seedServices.find((service) => service.slug === slug) ?? null;
 }
 
 export async function getProcess(): Promise<ProcessStep[]> {
