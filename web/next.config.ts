@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   reactStrictMode: true,
+  // Pin the workspace root so a stray lockfile higher up is never picked up.
+  turbopack: { root: __dirname },
   images: {
     unoptimized: true,
     remotePatterns: [

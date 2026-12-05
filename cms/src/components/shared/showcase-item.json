@@ -1,0 +1,19 @@
+{
+  "collectionName": "components_shared_showcase_items",
+  "info": {
+    "displayName": "Showcase Item",
+    "icon": "picture",
+    "description": "A photographed project or site moment: hero slide, work card or collage tile"
+  },
+  "options": {},
+  "attributes": {
+    "title": { "type": "string", "required": true },
+    "place": { "type": "string" },
+    "category": { "type": "string" },
+    "year": { "type": "string" },
+    "area": { "type": "string" },
+    "href": { "type": "string" },
+    "alt": { "type": "string" },
+    "image": { "type": "media", "multiple": false, "required": false, "allowedTypes": ["images"] }
+  }
+}

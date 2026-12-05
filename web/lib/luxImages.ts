@@ -7,7 +7,7 @@
  * that removes the watermark.
  */
 
-export const LUX_WIDTHS = [1280, 960, 640] as const;
+export const LUX_WIDTHS = [1920, 1280, 960, 640] as const;
 
 export interface LuxImage {
   readonly base: string;
@@ -70,6 +70,104 @@ export const LUX = {
     width: 1280,
     height: 714,
     alt: "Spa-like bathroom in stone and warm brass",
+  },
+
+  /* ---- Tropical-modern villa renders (hero-source/lux, renamed on import) ---- */
+  grandLiving: {
+    base: "grand-living",
+    width: 1280,
+    height: 714,
+    alt: "Double-height grand living hall with a sculpted spiral staircase, grand piano and pool views",
+  },
+  courtyard: {
+    base: "courtyard",
+    width: 1280,
+    height: 714,
+    alt: "Open-to-sky Nadumuttam courtyard with teak pillars, an oonjal swing, stone water feature and brass lamps",
+  },
+  poolSpa: {
+    base: "pool-spa",
+    width: 1280,
+    height: 714,
+    alt: "Indoor-outdoor lap pool beside a glass sauna and teak-ceilinged spa lounge",
+  },
+  masterSuite: {
+    base: "master-suite",
+    width: 1280,
+    height: 714,
+    alt: "Master suite under a vaulted teak ceiling with a suspended brass-chain swing bed",
+  },
+  library: {
+    base: "library",
+    width: 1280,
+    height: 714,
+    alt: "Executive library and home office with floor-to-ceiling teak shelving and a rolling ladder",
+  },
+  privateBar: {
+    base: "private-bar",
+    width: 1280,
+    height: 714,
+    alt: "U-shaped marble bar with a backlit liquor display and dual wine cellars",
+  },
+  pavilionBar: {
+    base: "pavilion-bar",
+    width: 1280,
+    height: 714,
+    alt: "Poolside pavilion lounge and bar opening onto tropical gardens",
+  },
+  carGallery: {
+    base: "car-gallery",
+    width: 1280,
+    height: 714,
+    alt: "Glass-walled three-car collector gallery integrated into a lounge",
+  },
+  homeGym: {
+    base: "home-gym",
+    width: 1280,
+    height: 714,
+    alt: "Poolside fitness pavilion with free weights, cardio and a full-height garden view",
+  },
+  gameRoom: {
+    base: "game-room",
+    width: 1280,
+    height: 714,
+    alt: "Entertainment lounge with billiards, table tennis, an arcade cabinet and a wet bar",
+  },
+  homeTheatre: {
+    base: "home-theatre",
+    width: 1280,
+    height: 714,
+    alt: "Private home theatre with tiered recliners, cove lighting and a concealed bar",
+  },
+  study: {
+    base: "study",
+    width: 1280,
+    height: 714,
+    alt: "Teak-panelled study with a writing desk and garden-facing glazing",
+  },
+  livingSalon: {
+    base: "living-salon",
+    width: 1280,
+    height: 714,
+    alt: "Grand salon with a sweeping staircase, gallery landing and pool-facing glass",
+  },
+  fireplaceLounge: {
+    base: "fireplace-lounge",
+    width: 1280,
+    height: 714,
+    alt: "Double-height lounge with a marble fireplace wall and floating timber stair",
+  },
+  eveningLounge: {
+    base: "evening-lounge",
+    width: 1280,
+    height: 714,
+    alt: "Evening lounge with a dark stone fireplace, curved sofa and skyline views",
+  },
+  formalSalon: {
+    base: "formal-salon",
+    width: 1280,
+    height: 714,
+    alt: "Formal salon with arched windows, a curved stair and a hearth in book-matched marble",
   },
 } as const satisfies Record<string, LuxImage>;
 

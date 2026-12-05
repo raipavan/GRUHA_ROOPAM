@@ -19,6 +19,16 @@
   --color-olive: #606B50;
   --color-line: rgba(64, 34, 32, 0.14);
   --color-line-light: rgba(245, 239, 230, 0.18);
+
+  /* Brand-brief token names (aliases of the palette above). */
+  --color-brand-dark: #402220;
+  --color-brand-gold: #CD924A;
+  --color-bg-ivory: #F5EFE6;
+  --color-bg-sand: #D8C3A5;
+  --color-text-taupe: #8B7765;
+  --color-accent-olive: #606B50;
+
+  --ease-arch: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
@@ -280,3 +290,82 @@ html.lenis, html.lenis body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* ------------------------------------------------------------------------ */
+/* Luxe redesign                                                            */
+/* ------------------------------------------------------------------------ */
+
+.text-display-xl { font-size: clamp(2.75rem, 1.1rem + 6.4vw, 8.75rem); line-height: 0.94; letter-spacing: -0.035em; }
+.text-display-lg { font-size: clamp(2.4rem, 1.2rem + 4.2vw, 6rem); line-height: 0.98; letter-spacing: -0.03em; }
+.text-display-md { font-size: clamp(2rem, 1.2rem + 2.6vw, 4rem); line-height: 1.02; letter-spacing: -0.025em; }
+.text-display-sm { font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.6rem); line-height: 1.08; letter-spacing: -0.02em; }
+
+.h-screen-d { height: 100vh; height: 100dvh; }
+.min-h-screen-d { min-height: 100vh; min-height: 100dvh; }
+
+.tap-44 { min-width: 44px; min-height: 44px; }
+
+.spec-label {
+  font-size: 0.625rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(205, 146, 74, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(205, 146, 74, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.blueprint-grid-dark {
+  background-image:
+    linear-gradient(rgba(64, 34, 32, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(64, 34, 32, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Masked word reveal (GSAP drives the inner span). */
+.mask-line { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.mask-line > span { display: inline-block; will-change: transform; }
+
+/* Preloader — hidden instantly for returning visitors (class set pre-paint). */
+html.gr-loaded .gr-preloader { display: none; }
+html.gr-loading, html.gr-loading body { overflow: hidden; }
+
+/* Custom cursor: hide the native one only while ours is active. */
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role="button"] { cursor: none; }
+html.has-cursor input, html.has-cursor textarea, html.has-cursor select { cursor: auto; }
+
+/* Hotspot pulse */
+@keyframes hotspot-pulse {
+  0% { transform: scale(0.6); opacity: 0.75; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+.animate-hotspot { animation: hotspot-pulse 2.2s var(--ease-arch) infinite; }
+
+/* Scroll-snap carousel (touch layouts) */
+.snap-x-mandatory { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.snap-center { scroll-snap-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hotspot { animation: none; }
+}
+
+@keyframes eq-bounce { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+@keyframes scroll-cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(320%); } }
+
+/* Animated film grain over the hero footage */
+.hero-grain {
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.6s steps(3) infinite;
+}
+@keyframes grain-shift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-2%, 1%); }
+  66% { transform: translate(1%, -2%); }
+  100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-grain { animation: none; } }
