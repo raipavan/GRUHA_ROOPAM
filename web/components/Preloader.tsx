@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { LogoMark } from "@/components/brand/Logo";
 
 const SESSION_KEY = "gr-preloaded";
 const MIN_MS = 1500;
@@ -30,22 +29,22 @@ export default function Preloader({ tagline = "Design · Build · Belong" }: { t
     const html = document.documentElement;
     if (!root || html.classList.contains("gr-loaded")) return;
 
-    const strokes = root.querySelectorAll<SVGPathElement>(".gr-draw");
-    const fills = root.querySelector<SVGGElement>("[data-logo-fill]");
+    const logoEl = root.querySelector<HTMLElement>("[data-preloader-logo]");
     const top = root.querySelector<HTMLElement>("[data-half='top']");
     const bottom = root.querySelector<HTMLElement>("[data-half='bottom']");
-
-    gsap.set(strokes, { strokeDasharray: 1, strokeDashoffset: 1 });
-    gsap.set(fills, { opacity: 0 });
 
     const progress = { value: 0 };
     const state = { ready: false, minDone: false, finished: false };
     const started = performance.now();
 
     const draw = gsap.timeline();
-    draw
-      .to(strokes, { strokeDashoffset: 0, duration: 1.1, ease: "power2.inOut", stagger: 0.18 })
-      .to(fills, { opacity: 1, duration: 0.4, ease: "power1.out" }, "-=0.25");
+    if (logoEl) {
+      draw.fromTo(
+        logoEl,
+        { opacity: 0, scale: 0.94 },
+        { opacity: 1, scale: 1, duration: 1.05, ease: "power2.out" },
+      );
+    }
 
     const render = () => {
       const value = Math.round(progress.value);
@@ -147,11 +146,13 @@ export default function Preloader({ tagline = "Design · Build · Belong" }: { t
       />
       <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-60" />
       <div data-content className="absolute inset-0 flex flex-col items-center justify-center text-gold">
-        <LogoMark className="h-auto w-[min(58vw,300px)]" drawClass="gr-draw" />
-        <p className="mt-5 pl-[0.5em] text-[11px] font-semibold uppercase tracking-[0.5em] text-gold md:text-xs">
-          Griha Roopam
-        </p>
-        <div className="mt-12 flex w-[min(70vw,320px)] items-center gap-4">
+        <img
+          data-preloader-logo=""
+          src="/images/logo-gold.png"
+          alt="Griha Roopam"
+          className="h-auto w-[min(64vw,340px)] object-contain"
+        />
+        <div className="mt-10 flex w-[min(70vw,320px)] items-center gap-4">
           <div className="h-px flex-1 bg-gold/20">
             <div ref={barRef} className="h-px origin-left bg-gold" style={{ transform: "scaleX(0)" }} />
           </div>

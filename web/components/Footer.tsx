@@ -7,11 +7,12 @@ export default function Footer({ settings }: { settings: SiteSettings }) {
       <div className="container-x py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <Link href="/" className="inline-flex flex-col items-center leading-none">
-              <img src={settings.logo || "/images/logo-mark-gold.png"} alt="" aria-hidden="true" className="h-11 w-auto" />
-              <span className="mt-1.5 text-xs font-semibold uppercase tracking-[0.36em] text-gold-bright">
-                {settings.brandName}
-              </span>
+            <Link href="/" className="inline-flex items-center leading-none">
+              <img
+                src={settings.logo || "/images/logo-gold.png"}
+                alt={settings.brandName}
+                className="h-14 w-auto object-contain md:h-16"
+              />
             </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-ivory/75">
               {settings.footerNote}

@@ -216,16 +216,12 @@ export default function Nav({
       >
         <div className="container-x flex h-[72px] items-center justify-between md:h-20">
           <Link href="/" aria-label={`${brandName} — home`} className="tap-44 flex items-center">
-            {logoUrl ? (
-              <img src={logoUrl} alt={brandName} className="h-9 w-auto object-contain md:h-10" />
-            ) : (
-              <Logo
-                brandName={brandName}
-                className={dark ? "text-gold" : "text-chocolate"}
-                markClassName="h-7 md:h-8"
-                wordmarkClassName={cn("text-[8.5px] md:text-[9.5px]", dark ? "text-gold" : "text-gold-deep")}
-              />
-            )}
+            <Logo
+              src={logoUrl}
+              brandName={brandName}
+              variant={dark ? "dark" : "light"}
+              className="h-9 w-auto md:h-11"
+            />
           </Link>
 
           <nav aria-label="Primary" className="hidden items-center gap-9 lg:flex">
@@ -370,7 +366,7 @@ export default function Nav({
           >
             <div className="container-x flex h-[72px] items-center justify-between border-b border-gold/15">
               <Link href="/" onClick={close} aria-label={`${brandName} — home`} className="tap-44 flex items-center">
-                <Logo brandName={brandName} markClassName="h-7" wordmarkClassName="text-[8.5px]" />
+                <Logo src={logoUrl} brandName={brandName} variant="dark" className="h-9 w-auto" />
               </Link>
               <button
                 type="button"
