@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { motion, useMotionValue, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
 import type { LuxeHomeContent } from "@/lib/spaceTypes";
+import { REDUCED_QUERY, useMediaQuery } from "@/lib/useMedia";
 
 /** A word that brightens from taupe to chocolate as the paragraph scrolls by. */
 function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
@@ -18,12 +19,36 @@ function Word({ children, progress, range }: { children: string; progress: Motio
 export default function StudioVision({ content, image, srcSet }: { content: LuxeHomeContent; image: string; srcSet?: string }) {
   const textRef = useRef<HTMLParagraphElement | null>(null);
   const mediaRef = useRef<HTMLDivElement | null>(null);
+  const reduced = useMediaQuery(REDUCED_QUERY);
 
   const { scrollYProgress: textProgress } = useScroll({ target: textRef, offset: ["start 85%", "end 45%"] });
-  const { scrollYProgress: mediaProgress } = useScroll({ target: mediaRef, offset: ["start end", "end start"] });
-  const clip = useTransform(mediaProgress, [0, 0.45], ["inset(18% 22% 18% 22% round 2px)", "inset(0% 0% 0% 0% round 2px)"]);
-  const imageScale = useTransform(mediaProgress, [0, 1], [1.28, 1.02]);
-  const captionY = useTransform(mediaProgress, [0, 1], ["40%", "-40%"]);
+  const mediaProgress = useMotionValue(0);
+  useEffect(() => {
+    if (reduced) {
+      mediaProgress.set(1);
+      return;
+    }
+    const update = () => {
+      const el = mediaRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const total = window.innerHeight + rect.height;
+      const p = total > 0 ? Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total)) : 0;
+      mediaProgress.set(p);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [reduced, mediaProgress]);
+
+  const clip = useTransform(mediaProgress, [0, 0.28], ["inset(10% 10% 10% 10% round 2px)", "inset(0% 0% 0% 0% round 2px)"]);
+  const imageScale = useTransform(mediaProgress, [0, 1], [1.18, 1.02]);
+  const captionOpacity = useTransform(mediaProgress, [0.24, 0.34], [0, 1]);
+  const captionY = useTransform(mediaProgress, [0.24, 0.38], [18, 0]);
 
   const words = content.visionTitle.split(" ");
   const bodyWords = content.visionBody.split(" ");
@@ -85,7 +110,7 @@ export default function StudioVision({ content, image, srcSet }: { content: Luxe
 
         {/* clip-reveal cinematic image */}
         <div ref={mediaRef} className="relative mt-[clamp(4rem,8vw,7rem)] aspect-[4/5] overflow-hidden sm:aspect-[16/9]">
-          <motion.div className="absolute inset-0 overflow-hidden bg-chocolate" style={{ clipPath: clip }}>
+          <motion.div className="absolute inset-0 overflow-hidden bg-chocolate" style={reduced ? undefined : { clipPath: clip }}>
             <motion.img
               src={image.includes("-1280.webp") ? image.replace("-1280.webp", "-1920.webp") : image}
               srcSet={srcSet ?? luxSrcSetFromUrl(image)}
@@ -93,15 +118,18 @@ export default function StudioVision({ content, image, srcSet }: { content: Luxe
               alt={content.visionAlt || "Double-height lounge with a marble fireplace wall and a floating timber stair"}
               loading="lazy"
               className="h-full w-full object-cover"
-              style={{ scale: imageScale }}
+              style={reduced ? undefined : { scale: imageScale }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-chocolate/70 via-transparent to-transparent" />
-            <motion.div style={{ y: captionY }} className="absolute bottom-8 left-6 right-6 flex items-end justify-between gap-6 text-ivory md:bottom-12 md:left-12 md:right-12">
-              <p className="max-w-md font-display text-[clamp(1.5rem,1rem+1.6vw,2.75rem)] font-light leading-tight">
-                {content.visionCaption}
-              </p>
-              <p className="spec-label hidden text-gold md:block">{content.visionTag}</p>
-            </motion.div>
+            <div className="absolute inset-0 bg-gradient-to-t from-chocolate/80 via-chocolate/20 to-transparent" />
+          </motion.div>
+          <motion.div
+            style={reduced ? undefined : { opacity: captionOpacity, y: captionY }}
+            className="pointer-events-none absolute bottom-6 left-6 right-6 z-10 flex items-end justify-between gap-6 text-ivory md:bottom-12 md:left-12 md:right-12"
+          >
+            <p className="max-w-md font-display text-[clamp(1.5rem,1rem+1.6vw,2.75rem)] font-light leading-tight">
+              {content.visionCaption}
+            </p>
+            <p className="spec-label hidden text-right text-gold md:block">{content.visionTag}</p>
           </motion.div>
         </div>
       </div>
