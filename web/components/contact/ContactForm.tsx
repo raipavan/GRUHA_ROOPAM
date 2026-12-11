@@ -32,31 +32,33 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
     }
 
     setStatus("sending");
-    const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL?.replace(/\/$/, "");
-    if (strapiUrl) {
-      try {
-        await fetch(`${strapiUrl}/api/enquiries`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            data: {
-              name: String(payload.name),
-              email: String(payload.email),
-              phone: String(payload.phone ?? ""),
-              projectType: String(payload.projectType ?? ""),
-              budget: String(payload.budget ?? ""),
-              message: String(payload.message),
-              source: "website",
-            },
-          }),
-          signal: AbortSignal.timeout(6000),
-        });
-      } catch {
-        // Ignore unreachable Strapi instance on pure static hosting.
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: String(payload.name),
+          email: String(payload.email),
+          phone: String(payload.phone ?? ""),
+          projectType: String(payload.projectType ?? ""),
+          budget: String(payload.budget ?? ""),
+          message: String(payload.message),
+          website: String(payload.website ?? ""),
+          source: "website",
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+
+      if (!res.ok) {
+        setStatus("error");
+        return;
       }
+
+      setStatus("sent");
+      form.reset();
+    } catch {
+      setStatus("error");
     }
-    setStatus("sent");
-    form.reset();
   };
 
   if (status === "sent") {
@@ -160,7 +162,7 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
 
       {status === "error" && (
         <p className="text-xs text-[#9E3B2B]">
-          Something went wrong. Please check your name, email and message, or call us directly.
+          Something went wrong. Please check your name, email and message, or email info@griharoopam.com directly.
         </p>
       )}
 
