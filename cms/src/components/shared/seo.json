@@ -6,11 +6,42 @@
   },
   "options": {},
   "attributes": {
-    "metaTitle": {
+    "seoTitle": {
       "type": "string"
     },
-    "metaDescription": {
+    "seoDescription": {
       "type": "text"
+    },
+    "focusKeyword": {
+      "type": "string"
+    },
+    "secondaryKeywords": {
+      "type": "text"
+    },
+    "canonicalUrl": {
+      "type": "string"
+    },
+    "noIndex": {
+      "type": "boolean",
+      "default": false
+    },
+    "noFollow": {
+      "type": "boolean",
+      "default": false
+    },
+    "ogTitle": {
+      "type": "string"
+    },
+    "ogDescription": {
+      "type": "text"
+    },
+    "ogType": {
+      "type": "enumeration",
+      "enum": [
+        "website",
+        "article"
+      ],
+      "default": "website"
     },
     "ogImage": {
       "type": "media",
@@ -19,6 +50,44 @@
       "allowedTypes": [
         "images"
       ]
+    },
+    "twitterCard": {
+      "type": "enumeration",
+      "enum": [
+        "summary_large_image",
+        "summary"
+      ],
+      "default": "summary_large_image"
+    },
+    "h1Heading": {
+      "type": "string"
+    },
+    "schemaType": {
+      "type": "enumeration",
+      "enum": [
+        "Auto",
+        "None",
+        "WebPage",
+        "LocalBusiness",
+        "Service",
+        "ProfessionalService",
+        "Article",
+        "BlogPosting",
+        "NewsArticle",
+        "FAQPage",
+        "CreativeWork",
+        "CaseStudy"
+      ],
+      "default": "Auto"
+    },
+    "customSchemaJson": {
+      "type": "json"
+    },
+    "metaTitle": {
+      "type": "string"
+    },
+    "metaDescription": {
+      "type": "text"
     }
   }
 }

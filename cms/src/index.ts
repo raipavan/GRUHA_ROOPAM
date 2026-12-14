@@ -319,7 +319,19 @@ const siteSetting = {
   notFoundTitle: "This room doesn't exist yet.",
   notFoundBody:
     "The page you were looking for has moved or never made it off the drawing board.",
+  titleTemplate: "%s | Griha Roopam",
   seo: {
+    seoTitle: "Griha Roopam — Design, Build, Belong",
+    seoDescription:
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+    focusKeyword: "design and build Bangalore",
+    secondaryKeywords:
+      "construction company Bangalore, interior design Bangalore, turnkey interiors Bengaluru, residential architects Bangalore",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "LocalBusiness",
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
       "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
@@ -505,6 +517,17 @@ const homepage = {
     },
   ],
   seo: {
+    seoTitle: "Griha Roopam — Design, Build, Belong",
+    seoDescription:
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+    focusKeyword: "home construction and interiors Bangalore",
+    secondaryKeywords:
+      "design and build studio Bangalore, custom home builders Bengaluru, luxury villa construction, turnkey interior design",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "LocalBusiness",
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
       "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
@@ -542,6 +565,17 @@ const aboutPage = {
     { title: "On time", description: "We commit to dates we can defend, then protect them with weekly reviews and real site supervision." },
   ],
   seo: {
+    seoTitle: "About Us",
+    seoDescription:
+      "Griha Roopam is a design-and-build studio in Bangalore. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+    focusKeyword: "Griha Roopam Bangalore",
+    secondaryKeywords:
+      "architecture construction interior team Bangalore, design build studio Bengaluru, residential builders since 2007",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "WebPage",
     metaTitle: "About Us",
     metaDescription:
       "Griha Roopam is a design-and-build studio in Bangalore. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
@@ -559,6 +593,17 @@ const projectsPage = {
   detailBriefEyebrow: "The brief",
   detailNextEyebrow: "Next project",
   seo: {
+    seoTitle: "Projects",
+    seoDescription:
+      "Selected residences, workspaces and interiors delivered by Griha Roopam across Bangalore.",
+    focusKeyword: "Bangalore residential projects",
+    secondaryKeywords:
+      "custom homes Bangalore, luxury villa interiors Bengaluru, architectural portfolio Griha Roopam",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "WebPage",
     metaTitle: "Projects",
     metaDescription:
       "Selected residences, workspaces and interiors delivered by Griha Roopam across Bangalore.",
@@ -574,6 +619,17 @@ const servicesPage = {
   bandButtonLabel: "Talk to the studio",
   bandButtonHref: "/contact",
   seo: {
+    seoTitle: "Services",
+    seoDescription:
+      "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
+    focusKeyword: "turnkey construction and interiors Bangalore",
+    secondaryKeywords:
+      "civil construction Bangalore, interior design and build, project management consultancy Bengaluru, architectural design",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "ProfessionalService",
     metaTitle: "Services",
     metaDescription:
       "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
@@ -599,6 +655,17 @@ const contactPage = {
     "A member of the studio will get back to you within one working day. If it is urgent, call us directly — we answer our own phones.",
   successResetLabel: "Send another enquiry →",
   seo: {
+    seoTitle: "Contact",
+    seoDescription:
+      "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
+    focusKeyword: "contact Griha Roopam Bangalore",
+    secondaryKeywords:
+      "home construction quote Bangalore, interior design consultation Bengaluru, Judicial Layout studio",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "LocalBusiness",
     metaTitle: "Contact",
     metaDescription:
       "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
@@ -615,6 +682,17 @@ const blogPage = {
   detailBackLabel: "All articles",
   relatedHeading: "Continue reading",
   seo: {
+    seoTitle: "Blog",
+    seoDescription:
+      "Essays, technical guides and field notes from Griha Roopam on residential construction, interior design and turnkey project delivery.",
+    focusKeyword: "construction and interiors journal",
+    secondaryKeywords:
+      "home building guide Bangalore, civil engineering checks, turnkey interiors blog, project management insights",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "WebPage",
     metaTitle: "Blog",
     metaDescription:
       "Essays, technical guides and field notes from Griha Roopam on residential construction, interior design and turnkey project delivery.",
@@ -810,6 +888,90 @@ const backfillSingle = async (
       strapi.log.info(`[seed] Backfilled ${Object.keys(patch).length} field(s) on ${uid}`);
     } catch (error) {
       strapi.log.error(`[seed] Failed to backfill ${uid}`, error);
+    }
+  }
+};
+
+/**
+ * Safely populates the expanded shared.seo fields on existing single-type
+ * entries without overwriting editor customizations or uploaded ogImage media.
+ */
+const backfillSeoFields = async (
+  strapi: Core.Strapi,
+  entries: { uid: string; seo: Record<string, unknown> }[],
+) => {
+  for (const { uid, seo: defaults } of entries) {
+    try {
+      const existing = await (strapi.documents as any)(uid).findFirst({
+        status: "published",
+        populate: { seo: { populate: { ogImage: true } } },
+      });
+      if (!existing) continue;
+
+      const cur = (existing.seo && typeof existing.seo === "object" ? existing.seo : {}) as Record<string, unknown>;
+      const nextSeo: Record<string, unknown> = {};
+      let changed = false;
+
+      if (cur.ogImage && typeof cur.ogImage === "object" && (cur.ogImage as { id?: unknown }).id) {
+        nextSeo.ogImage = (cur.ogImage as { id: unknown }).id;
+      }
+
+      const copyIfEmpty = (key: string, value: unknown) => {
+        const val = cur[key];
+        const isEmpty = val === undefined || val === null || val === "";
+        if (!isEmpty) {
+          nextSeo[key] = val;
+        } else if (value !== undefined && value !== null && value !== "") {
+          nextSeo[key] = value;
+          changed = true;
+        }
+      };
+
+      const preserve = (key: string) => {
+        if (cur[key] !== undefined && cur[key] !== null && cur[key] !== "") {
+          nextSeo[key] = cur[key];
+        }
+      };
+
+      copyIfEmpty("seoTitle", cur.metaTitle || defaults.seoTitle);
+      copyIfEmpty("seoDescription", cur.metaDescription || defaults.seoDescription);
+      copyIfEmpty("metaTitle", cur.seoTitle || defaults.metaTitle);
+      copyIfEmpty("metaDescription", cur.seoDescription || defaults.metaDescription);
+      copyIfEmpty("focusKeyword", defaults.focusKeyword);
+      copyIfEmpty("secondaryKeywords", defaults.secondaryKeywords);
+      copyIfEmpty("ogType", defaults.ogType ?? "website");
+      copyIfEmpty("twitterCard", defaults.twitterCard ?? "summary_large_image");
+      copyIfEmpty("schemaType", defaults.schemaType ?? "Auto");
+
+      if (typeof cur.noIndex !== "boolean") {
+        nextSeo.noIndex = Boolean(defaults.noIndex ?? false);
+        changed = true;
+      } else {
+        nextSeo.noIndex = cur.noIndex;
+      }
+      if (typeof cur.noFollow !== "boolean") {
+        nextSeo.noFollow = Boolean(defaults.noFollow ?? false);
+        changed = true;
+      } else {
+        nextSeo.noFollow = cur.noFollow;
+      }
+
+      preserve("canonicalUrl");
+      preserve("ogTitle");
+      preserve("ogDescription");
+      preserve("h1Heading");
+      preserve("customSchemaJson");
+
+      if (changed) {
+        await (strapi.documents as any)(uid).update({
+          documentId: existing.documentId,
+          data: { seo: nextSeo },
+          status: "published",
+        });
+        strapi.log.info(`[seed] Backfilled SEO component fields on ${uid}`);
+      }
+    } catch (error) {
+      strapi.log.error(`[seed] Failed SEO backfill on ${uid}`, error);
     }
   }
 };
@@ -1101,6 +1263,15 @@ export default {
     await backfillSingle(strapi, "api::services-page.services-page", servicesPage, { seo: true });
     await backfillSingle(strapi, "api::contact-page.contact-page", contactPage, { seo: true });
     await backfillSingle(strapi, "api::blog-page.blog-page", blogPage, { seo: true });
+    await backfillSeoFields(strapi, [
+      { uid: "api::site-setting.site-setting", seo: siteSetting.seo },
+      { uid: "api::homepage.homepage", seo: homepage.seo },
+      { uid: "api::about-page.about-page", seo: aboutPage.seo },
+      { uid: "api::projects-page.projects-page", seo: projectsPage.seo },
+      { uid: "api::services-page.services-page", seo: servicesPage.seo },
+      { uid: "api::contact-page.contact-page", seo: contactPage.seo },
+      { uid: "api::blog-page.blog-page", seo: blogPage.seo },
+    ]);
 
     await seedCollection(strapi, "api::project.project", projects);
     await seedCollection(strapi, "api::service.service", services);

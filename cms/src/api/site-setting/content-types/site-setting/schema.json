@@ -94,6 +94,22 @@
     "notFoundBody": {
       "type": "text"
     },
+    "titleTemplate": {
+      "type": "string",
+      "default": "%s | Griha Roopam"
+    },
+    "googleSiteVerification": {
+      "type": "string"
+    },
+    "ga4MeasurementId": {
+      "type": "string"
+    },
+    "gtmContainerId": {
+      "type": "string"
+    },
+    "organizationSchemaJson": {
+      "type": "json"
+    },
     "seo": {
       "type": "component",
       "repeatable": false,
