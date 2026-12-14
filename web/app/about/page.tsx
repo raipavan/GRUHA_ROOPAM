@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import PageHeader from "@/components/PageHeader";
 import CTA from "@/components/sections/CTASection";
 import ProcessStack from "@/components/sections/ProcessStack";
@@ -7,6 +8,7 @@ import Testimonials from "@/components/sections/Testimonials";
 import CountUp from "@/components/ui/CountUp";
 import Reveal from "@/components/ui/Reveal";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { hdPicture } from "@/lib/showcase";
 import { seedHome } from "@/lib/seed";
 import {
@@ -22,17 +24,15 @@ import {
 export const revalidate = 15;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const about = await getAbout();
-  const title = about.seo?.metaTitle || "About Us";
-  const description =
-    about.seo?.metaDescription ||
-    "Griha Roopam is a design-and-build studio. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.";
-  const ogImage = about.seo?.ogImage;
-  return {
-    title,
-    description,
-    ...(ogImage ? { openGraph: { title, description, images: [{ url: ogImage }] } } : {}),
-  };
+  const [about, settings] = await Promise.all([getAbout(), getSiteSettings()]);
+  return buildPageMetadata({
+    seo: about.seo,
+    settings,
+    path: "/about",
+    fallbackTitle: "About Us",
+    fallbackDescription:
+      "Griha Roopam is a design-and-build studio. Architects, engineers and interior designers working as one team — one accountable practice from first sketch to handover.",
+  });
 }
 
 const STORY_FALLBACK = hdPicture("archedLounge");
@@ -53,12 +53,26 @@ export default async function AboutPage() {
   const storyFromCms = about.storyImage && about.storyImage.startsWith("http");
   const storyImage = storyFromCms ? about.storyImage! : STORY_FALLBACK.src;
   const storySrcSet = storyFromCms ? luxSrcSetFromUrl(storyImage) : STORY_FALLBACK.srcSet;
+  const jsonLd = buildPageJsonLd({
+    seo: about.seo,
+    settings,
+    path: "/about",
+    title: about.seo?.seoTitle || about.seo?.metaTitle || "About Us",
+    description:
+      about.seo?.seoDescription ||
+      about.seo?.metaDescription ||
+      about.heroIntro ||
+      settings.footerNote,
+    image: hero.src,
+    defaultSchemaType: "WebPage",
+  });
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHeader
         eyebrow={about.eyebrow}
-        title={about.storyTitle}
+        title={about.seo?.h1Heading || about.storyTitle}
         intro={about.heroIntro || settings.footerNote}
         picture={hero}
         meta={stats.slice(0, 3)}

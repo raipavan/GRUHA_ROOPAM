@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import PageHeader from "@/components/PageHeader";
 import CTASection from "@/components/sections/CTASection";
 import ServiceGalleryCarousel, { type ServiceGalleryItem } from "@/components/services/ServiceGalleryCarousel";
 import Reveal from "@/components/ui/Reveal";
 import type { HDKey } from "@/lib/hdImages";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { hdPicture, type Picture } from "@/lib/showcase";
 import { getHomepage, getService, getServices, getSiteSettings } from "@/lib/strapi";
 
@@ -23,13 +25,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const service = await getService(slug);
+  const [service, settings] = await Promise.all([getService(slug), getSiteSettings()]);
   if (!service) return { title: "Service not found" };
-  return {
-    title: service.title,
-    description: service.summary || service.description,
-    ...(service.image ? { openGraph: { title: service.title, description: service.summary, images: [{ url: service.image }] } } : {}),
-  };
+  return buildPageMetadata({
+    seo: service.seo,
+    settings,
+    path: `/services/${service.slug}`,
+    fallbackTitle: service.title,
+    fallbackDescription: service.summary || service.description,
+    fallbackImage: service.image,
+  });
 }
 
 const SERVICE_WORK_REFS: Record<string, { key: HDKey; title: string; tag: string }[]> = {
@@ -155,12 +160,23 @@ export default async function ServiceDetailPage({
   const items = buildGallery(service.slug, service.title, service.gallery);
   const hero = buildHeroPicture(service.slug, service.title, service.image, items);
   const otherServices = allServices.filter((s) => s.slug !== service.slug).slice(0, 3);
+  const jsonLd = buildPageJsonLd({
+    seo: service.seo,
+    settings,
+    path: `/services/${service.slug}`,
+    title: service.seo?.seoTitle || service.seo?.metaTitle || service.title,
+    description: service.seo?.seoDescription || service.seo?.metaDescription || service.summary || service.description,
+    image: hero.src,
+    defaultSchemaType: "Service",
+    service: { deliverables: service.deliverables },
+  });
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHeader
         eyebrow="Discipline"
-        title={service.title}
+        title={service.seo?.h1Heading || service.title}
         intro={service.summary}
         picture={hero}
         meta={[

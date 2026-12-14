@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import ProjectGallery from "@/components/projects/ProjectGallery";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
-import { getProject, getProjects, getProjectsPage } from "@/lib/strapi";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
+import { getProject, getProjects, getProjectsPage, getSiteSettings } from "@/lib/strapi";
 
 export const revalidate = 15;
 
@@ -18,17 +20,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const project = await getProject(slug);
+  const [project, settings] = await Promise.all([getProject(slug), getSiteSettings()]);
   if (!project) return { title: "Project not found" };
-  return {
-    title: project.title,
-    description: project.summary,
-    openGraph: {
-      title: project.title,
-      description: project.summary,
-      images: [{ url: project.cover }],
-    },
-  };
+  return buildPageMetadata({
+    seo: project.seo,
+    settings,
+    path: `/projects/${project.slug}`,
+    fallbackTitle: project.title,
+    fallbackDescription: project.summary || project.description,
+    fallbackImage: project.cover,
+  });
 }
 
 export default async function ProjectPage({
@@ -37,12 +38,28 @@ export default async function ProjectPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [project, projects, page] = await Promise.all([
+  const [project, projects, page, settings] = await Promise.all([
     getProject(slug),
     getProjects(),
     getProjectsPage(),
+    getSiteSettings(),
   ]);
   if (!project) notFound();
+
+  const jsonLd = buildPageJsonLd({
+    seo: project.seo,
+    settings,
+    path: `/projects/${project.slug}`,
+    title: project.seo?.seoTitle || project.seo?.metaTitle || project.title,
+    description: project.seo?.seoDescription || project.seo?.metaDescription || project.summary || project.description,
+    image: project.cover,
+    defaultSchemaType: "CreativeWork",
+    project: {
+      location: project.location,
+      year: project.year,
+      category: project.category,
+    },
+  });
 
   const index = projects.findIndex((item) => item.slug === project.slug);
   const next = projects[(index + 1 + projects.length) % projects.length] ?? projects[0];
@@ -57,6 +74,7 @@ export default async function ProjectPage({
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <section data-nav-theme="dark" className="relative min-h-[100svh] w-full overflow-hidden bg-chocolate-deep text-ivory">
         <img
           src={project.cover}
@@ -73,7 +91,7 @@ export default async function ProjectPage({
           </Link>
           <p className="spec-label mt-10 text-gold">{project.category}</p>
           <h1 className="mt-4 max-w-[14ch] font-display text-[clamp(2.8rem,1.2rem+5.6vw,7.5rem)] font-light leading-[0.94] tracking-[-0.035em]">
-            {project.title}
+            {project.seo?.h1Heading || project.title}
           </h1>
           <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-ivory/20 pt-7 md:grid-cols-4">
             {meta.map((item) => (

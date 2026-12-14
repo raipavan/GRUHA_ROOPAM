@@ -170,7 +170,19 @@ export const seedSettings: SiteSettings = {
   notFoundTitle: "This room doesn't exist yet.",
   notFoundBody:
     "The page you were looking for has moved or never made it off the drawing board.",
+  titleTemplate: "%s | Griha Roopam",
   seo: {
+    seoTitle: "Griha Roopam — Design, Build, Belong",
+    seoDescription:
+      "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",
+    focusKeyword: "design and build Bangalore",
+    secondaryKeywords:
+      "construction company Bangalore, interior design Bangalore, turnkey interiors Bengaluru, residential architects Bangalore",
+    ogType: "website",
+    twitterCard: "summary_large_image",
+    noIndex: false,
+    noFollow: false,
+    schemaType: "LocalBusiness",
     metaTitle: "Griha Roopam — Design, Build, Belong",
     metaDescription:
       "Griha Roopam is a design-and-build studio in Bangalore crafting considered residences, workspaces and interiors — architecture, construction and interiors under one roof.",

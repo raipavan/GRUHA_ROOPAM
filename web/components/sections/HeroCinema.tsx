@@ -28,7 +28,7 @@ function Word({ text, delay, className }: { text: string; delay: number; classNa
   );
 }
 
-export default function HeroCinema({ content }: { content: ShowcaseContent }) {
+export default function HeroCinema({ content, h1Override }: { content: ShowcaseContent; h1Override?: string }) {
   const slides = content.heroSlides;
   const ref = useRef<HTMLElement | null>(null);
   const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -129,7 +129,7 @@ export default function HeroCinema({ content }: { content: ShowcaseContent }) {
           </motion.p>
           <h1 className="mt-5 max-w-[17ch] font-display text-[clamp(2.1rem,1.2rem+2.9vw,4.4rem)] font-light leading-[1.02] tracking-[-0.025em]">
             <span className="sr-only">Griha Roopam — </span>
-            {accentWords(content.cinemaTitle).map(({ word, accent }, i) => (
+            {accentWords(h1Override || content.cinemaTitle).map(({ word, accent }, i) => (
               <span key={`${word}-${i}`} className="mask-line">
                 <motion.span
                   className={accent ? "italic text-gold" : undefined}

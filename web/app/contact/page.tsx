@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/contact/ContactForm";
 import AccentText from "@/components/ui/AccentText";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getContactPage, getPageHero, getSiteSettings } from "@/lib/strapi";
 
 export const revalidate = 15;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getContactPage();
-  const title = page.seo?.metaTitle || "Contact";
-  const description =
-    page.seo?.metaDescription ||
-    "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.";
-  const ogImage = page.seo?.ogImage;
-  return {
-    title,
-    description,
-    ...(ogImage ? { openGraph: { title, description, images: [{ url: ogImage }] } } : {}),
-  };
+  const [page, settings] = await Promise.all([getContactPage(), getSiteSettings()]);
+  return buildPageMetadata({
+    seo: page.seo,
+    settings,
+    path: "/contact",
+    fallbackTitle: "Contact",
+    fallbackDescription:
+      "Start a project with Griha Roopam. Tell us about your site, budget and how you want to live.",
+  });
 }
 
 export default async function ContactPage() {
@@ -30,9 +30,20 @@ export default async function ContactPage() {
     { label: "Hours", value: settings.hours },
   ];
 
+  const jsonLd = buildPageJsonLd({
+    seo: page.seo,
+    settings,
+    path: "/contact",
+    title: page.seo?.seoTitle || page.seo?.metaTitle || "Contact",
+    description: page.seo?.seoDescription || page.seo?.metaDescription || page.intro,
+    image: hero.src,
+    defaultSchemaType: "LocalBusiness",
+  });
+
   return (
     <>
-      <PageHeader eyebrow={page.eyebrow} title={page.title} intro={page.intro} picture={hero} />
+      <JsonLd data={jsonLd} />
+      <PageHeader eyebrow={page.eyebrow} title={page.seo?.h1Heading || page.title} intro={page.intro} picture={hero} />
 
       <section className="grid lg:grid-cols-12">
         {/* the studio, on chocolate */}

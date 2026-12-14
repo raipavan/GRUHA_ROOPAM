@@ -35,10 +35,40 @@ export interface HeroStageCopy {
   body: string;
 }
 
+export type SeoOgType = "website" | "article";
+export type SeoTwitterCard = "summary_large_image" | "summary";
+export type SeoSchemaType =
+  | "Auto"
+  | "None"
+  | "WebPage"
+  | "LocalBusiness"
+  | "Service"
+  | "ProfessionalService"
+  | "Article"
+  | "BlogPosting"
+  | "NewsArticle"
+  | "FAQPage"
+  | "CreativeWork"
+  | "CaseStudy";
+
 export interface Seo {
+  seoTitle?: string;
+  seoDescription?: string;
+  focusKeyword?: string;
+  secondaryKeywords?: string;
+  canonicalUrl?: string;
+  noIndex?: boolean;
+  noFollow?: boolean;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogType?: SeoOgType;
+  ogImage?: string;
+  twitterCard?: SeoTwitterCard;
+  h1Heading?: string;
+  schemaType?: SeoSchemaType;
+  customSchemaJson?: Record<string, unknown> | Record<string, unknown>[];
   metaTitle?: string;
   metaDescription?: string;
-  ogImage?: string;
 }
 
 export interface FooterHeadings {
@@ -61,6 +91,7 @@ export interface Project {
   gallery: string[];
   featured: boolean;
   order: number;
+  seo?: Seo;
 }
 
 export interface Service {
@@ -72,6 +103,7 @@ export interface Service {
   image?: string;
   gallery?: string[];
   order: number;
+  seo?: Seo;
 }
 
 export interface ProcessStep {
@@ -131,6 +163,11 @@ export interface SiteSettings {
   notFoundEyebrow: string;
   notFoundTitle: string;
   notFoundBody: string;
+  titleTemplate?: string;
+  googleSiteVerification?: string;
+  ga4MeasurementId?: string;
+  gtmContainerId?: string;
+  organizationSchemaJson?: Record<string, unknown> | Record<string, unknown>[];
   seo?: Seo;
 }
 

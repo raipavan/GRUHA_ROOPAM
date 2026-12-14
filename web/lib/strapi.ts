@@ -29,6 +29,9 @@ import type {
   ProjectsPageContent,
   SectionHeading,
   Seo,
+  SeoOgType,
+  SeoSchemaType,
+  SeoTwitterCard,
   Service,
   ServicesPageContent,
   SiteSettings,
@@ -159,17 +162,64 @@ function mapHeading(fallback: SectionHeading, raw: AnyRecord | null | undefined)
   return mergeFilled(fallback, raw);
 }
 
+const VALID_OG_TYPES = new Set<SeoOgType>(["website", "article"]);
+const VALID_TWITTER_CARDS = new Set<SeoTwitterCard>(["summary_large_image", "summary"]);
+const VALID_SCHEMA_TYPES = new Set<SeoSchemaType>([
+  "Auto",
+  "None",
+  "WebPage",
+  "LocalBusiness",
+  "Service",
+  "ProfessionalService",
+  "Article",
+  "BlogPosting",
+  "NewsArticle",
+  "FAQPage",
+  "CreativeWork",
+  "CaseStudy",
+]);
+
+function strVal(val: unknown): string | undefined {
+  if (typeof val !== "string") return undefined;
+  const trimmed = val.trim();
+  return trimmed || undefined;
+}
+
 function mapSeo(fallback: Seo | undefined, raw: AnyRecord | null | undefined): Seo | undefined {
   if (!raw || typeof raw !== "object") return fallback;
-  const base: Seo = {
-    metaTitle: fallback?.metaTitle ?? "",
-    metaDescription: fallback?.metaDescription ?? "",
-    ogImage: fallback?.ogImage,
+  const seoTitle = strVal(raw.seoTitle) ?? strVal(raw.metaTitle) ?? fallback?.seoTitle ?? fallback?.metaTitle;
+  const seoDescription =
+    strVal(raw.seoDescription) ?? strVal(raw.metaDescription) ?? fallback?.seoDescription ?? fallback?.metaDescription;
+  const ogTypeRaw = strVal(raw.ogType) as SeoOgType | undefined;
+  const twitterCardRaw = strVal(raw.twitterCard) as SeoTwitterCard | undefined;
+  const schemaTypeRaw = strVal(raw.schemaType) as SeoSchemaType | undefined;
+
+  return {
+    seoTitle,
+    seoDescription,
+    metaTitle: strVal(raw.metaTitle) ?? seoTitle,
+    metaDescription: strVal(raw.metaDescription) ?? seoDescription,
+    focusKeyword: strVal(raw.focusKeyword) ?? fallback?.focusKeyword,
+    secondaryKeywords: strVal(raw.secondaryKeywords) ?? fallback?.secondaryKeywords,
+    canonicalUrl: strVal(raw.canonicalUrl) ?? fallback?.canonicalUrl,
+    noIndex: typeof raw.noIndex === "boolean" ? raw.noIndex : fallback?.noIndex ?? false,
+    noFollow: typeof raw.noFollow === "boolean" ? raw.noFollow : fallback?.noFollow ?? false,
+    ogTitle: strVal(raw.ogTitle) ?? fallback?.ogTitle,
+    ogDescription: strVal(raw.ogDescription) ?? fallback?.ogDescription,
+    ogType: ogTypeRaw && VALID_OG_TYPES.has(ogTypeRaw) ? ogTypeRaw : fallback?.ogType ?? "website",
+    ogImage: mediaUrl(raw.ogImage) ?? fallback?.ogImage,
+    twitterCard:
+      twitterCardRaw && VALID_TWITTER_CARDS.has(twitterCardRaw)
+        ? twitterCardRaw
+        : fallback?.twitterCard ?? "summary_large_image",
+    h1Heading: strVal(raw.h1Heading) ?? fallback?.h1Heading,
+    schemaType:
+      schemaTypeRaw && VALID_SCHEMA_TYPES.has(schemaTypeRaw) ? schemaTypeRaw : fallback?.schemaType ?? "Auto",
+    customSchemaJson:
+      raw.customSchemaJson && typeof raw.customSchemaJson === "object"
+        ? raw.customSchemaJson
+        : fallback?.customSchemaJson,
   };
-  const merged = mergeFilled(base, raw);
-  const og = mediaUrl(raw.ogImage);
-  merged.ogImage = og ?? fallback?.ogImage;
-  return merged;
 }
 
 function mapLinks(fallback: NavLink[], raw: any): NavLink[] {
@@ -244,6 +294,7 @@ function mapProject(row: AnyRecord, index: number): Project {
     gallery: gallery.length ? gallery : [cover, ...fallback.gallery.filter((src) => src !== fallback.cover)],
     featured: row.featured ?? fallback.featured,
     order: row.order ?? fallback.order,
+    seo: mapSeo(fallback.seo, row.seo),
   };
 }
 
@@ -260,6 +311,7 @@ function mapService(row: AnyRecord, index: number): Service {
     image: mediaUrl(row.image) ?? fallback.image,
     gallery: gallery.length ? gallery : fallback.gallery,
     order: row.order ?? fallback.order,
+    seo: mapSeo(fallback.seo, row.seo),
   };
 }
 
@@ -293,6 +345,13 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   merged.footerExploreLinks = mapLinks(seedSettings.footerExploreLinks, data?.footerExploreLinks);
   merged.footerServices = mapStringList(seedSettings.footerServices, data?.footerServices);
   merged.footerHeadings = mergeFilled(seedSettings.footerHeadings, data?.footerHeadings);
+  if (strVal(data?.titleTemplate)) merged.titleTemplate = strVal(data?.titleTemplate);
+  if (strVal(data?.googleSiteVerification)) merged.googleSiteVerification = strVal(data?.googleSiteVerification);
+  if (strVal(data?.ga4MeasurementId)) merged.ga4MeasurementId = strVal(data?.ga4MeasurementId);
+  if (strVal(data?.gtmContainerId)) merged.gtmContainerId = strVal(data?.gtmContainerId);
+  if (data?.organizationSchemaJson && typeof data.organizationSchemaJson === "object") {
+    merged.organizationSchemaJson = data.organizationSchemaJson;
+  }
   merged.seo = mapSeo(seedSettings.seo, data?.seo);
   return merged;
 }
@@ -405,7 +464,9 @@ export async function getContactPage(): Promise<ContactPageContent> {
 }
 
 export async function getProjects(): Promise<Project[]> {
-  const payload = await api<{ data: AnyRecord[] }>("projects?populate[cover]=true&populate[gallery]=true&sort=order:asc");
+  const payload = await api<{ data: AnyRecord[] }>(
+    "projects?populate[cover]=true&populate[gallery]=true&populate[seo][populate][ogImage]=true&sort=order:asc",
+  );
   const rows = payload?.data;
   if (!rows?.length) return [...seedProjects].sort((a, b) => a.order - b.order);
   return rows.map(mapProject);
@@ -419,7 +480,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
 
 export async function getProject(slug: string): Promise<Project | null> {
   const payload = await api<{ data: AnyRecord[] }>(
-    `projects?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[cover]=true&populate[gallery]=true`,
+    `projects?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[cover]=true&populate[gallery]=true&populate[seo][populate][ogImage]=true`,
   );
   const row = payload?.data?.[0];
   if (row) return mapProject(row, 0);
@@ -427,7 +488,9 @@ export async function getProject(slug: string): Promise<Project | null> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  const payload = await api<{ data: AnyRecord[] }>("services?populate[image]=true&populate[gallery]=true&sort=order:asc");
+  const payload = await api<{ data: AnyRecord[] }>(
+    "services?populate[image]=true&populate[gallery]=true&populate[seo][populate][ogImage]=true&sort=order:asc",
+  );
   const rows = payload?.data;
   if (!rows?.length) return [...seedServices].sort((a, b) => a.order - b.order);
   return rows.map(mapService);
@@ -435,7 +498,7 @@ export async function getServices(): Promise<Service[]> {
 
 export async function getService(slug: string): Promise<Service | null> {
   const payload = await api<{ data: AnyRecord[] }>(
-    `services?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[image]=true&populate[gallery]=true`,
+    `services?filters[slug][$eq]=${encodeURIComponent(slug)}&populate[image]=true&populate[gallery]=true&populate[seo][populate][ogImage]=true`,
   );
   const row = payload?.data?.[0];
   if (row) return mapService(row, 0);

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import PageHeader from "@/components/PageHeader";
 import CTA from "@/components/sections/CTASection";
 import Disciplines from "@/components/sections/Disciplines";
@@ -7,23 +8,22 @@ import ProcessStack from "@/components/sections/ProcessStack";
 import Reveal from "@/components/ui/Reveal";
 import type { HDKey } from "@/lib/hdImages";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { hdPicture, type Picture } from "@/lib/showcase";
 import { getHomepage, getPageHero, getServices, getServicesPage, getShowcase, getSiteSettings } from "@/lib/strapi";
 
 export const revalidate = 15;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getServicesPage();
-  const title = page.seo?.metaTitle || "Services";
-  const description =
-    page.seo?.metaDescription ||
-    "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.";
-  const ogImage = page.seo?.ogImage;
-  return {
-    title,
-    description,
-    ...(ogImage ? { openGraph: { title, description, images: [{ url: ogImage }] } } : {}),
-  };
+  const [page, settings] = await Promise.all([getServicesPage(), getSiteSettings()]);
+  return buildPageMetadata({
+    seo: page.seo,
+    settings,
+    path: "/services",
+    fallbackTitle: "Services",
+    fallbackDescription:
+      "Architecture, structural construction, interior design, turnkey execution and project management — delivered by one team.",
+  });
 }
 
 // HD photography per service until an editor uploads one in the CMS.
@@ -54,11 +54,22 @@ export default async function ServicesPage() {
     getPageHero("services-page"),
   ]);
 
+  const jsonLd = buildPageJsonLd({
+    seo: page.seo,
+    settings,
+    path: "/services",
+    title: page.seo?.seoTitle || page.seo?.metaTitle || "Services",
+    description: page.seo?.seoDescription || page.seo?.metaDescription || page.intro,
+    image: hero.src,
+    defaultSchemaType: "ProfessionalService",
+  });
+
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHeader
         eyebrow={page.eyebrow}
-        title={page.title}
+        title={page.seo?.h1Heading || page.title}
         intro={page.intro}
         picture={hero}
         meta={[{ label: "Disciplines", value: String(services.length).padStart(2, "0") }, { label: "Contracts", value: "One" }]}

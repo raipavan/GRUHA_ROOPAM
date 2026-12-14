@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import BlogContent from "@/components/blog/BlogContent";
 import CTASection from "@/components/sections/CTASection";
 import { luxSrcSetFromUrl } from "@/lib/luxImages";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getBlogPage, getBlogPost, getBlogPosts, getHomepage, getSiteSettings } from "@/lib/strapi";
 
 export const revalidate = 15;
@@ -19,20 +21,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getBlogPost(slug);
+  const [post, settings] = await Promise.all([getBlogPost(slug), getSiteSettings()]);
   if (!post) return { title: "Article not found" };
-  const title = post.seo?.metaTitle || post.title;
-  const description = post.seo?.metaDescription || post.excerpt;
-  const image = post.seo?.ogImage || post.coverImage;
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      images: image ? [{ url: image }] : undefined,
-    },
-  };
+  return buildPageMetadata({
+    seo: post.seo,
+    settings,
+    path: `/blog/${post.slug}`,
+    fallbackTitle: post.title,
+    fallbackDescription: post.excerpt,
+    fallbackImage: post.coverImage,
+    fallbackOgType: "article",
+  });
 }
 
 function formatDate(raw: string): string {
@@ -58,9 +57,24 @@ export default async function BlogPostPage({
   if (!post) notFound();
 
   const related = posts.filter((item) => item.slug !== post.slug).slice(0, 2);
+  const jsonLd = buildPageJsonLd({
+    seo: post.seo,
+    settings,
+    path: `/blog/${post.slug}`,
+    title: post.seo?.seoTitle || post.seo?.metaTitle || post.title,
+    description: post.seo?.seoDescription || post.seo?.metaDescription || post.excerpt,
+    image: post.coverImage,
+    defaultSchemaType: "BlogPosting",
+    article: {
+      author: post.author,
+      publishedDate: post.publishedDate,
+      category: post.category,
+    },
+  });
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <section data-nav-theme="dark" className="relative min-h-[82svh] w-full overflow-hidden bg-chocolate-deep text-ivory">
         <img
           src={post.coverImage}
@@ -77,7 +91,7 @@ export default async function BlogPostPage({
           </Link>
           <p className="spec-label mt-8 text-gold">{post.category}</p>
           <h1 className="mt-4 max-w-[20ch] font-display text-[clamp(2.3rem,1.2rem+4vw,5.5rem)] font-light leading-[0.98] tracking-[-0.03em]">
-            {post.title}
+            {post.seo?.h1Heading || post.title}
           </h1>
           <dl className="mt-10 grid grid-cols-2 gap-6 border-t border-ivory/20 pt-7 sm:grid-cols-3 md:max-w-2xl">
             <div>

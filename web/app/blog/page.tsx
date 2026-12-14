@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/ConnectedSeoHead";
 import PageHeader from "@/components/PageHeader";
 import BlogGrid from "@/components/blog/BlogGrid";
 import CTASection from "@/components/sections/CTASection";
+import { buildPageJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getBlogPage, getBlogPosts, getHomepage, getPageHero, getSiteSettings } from "@/lib/strapi";
 
 export const revalidate = 15;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getBlogPage();
-  const title = page.seo?.metaTitle || "Blog";
-  const description =
-    page.seo?.metaDescription ||
-    "Essays, technical guides and field notes from Griha Roopam on construction, interiors and architecture.";
-  const ogImage = page.seo?.ogImage;
-  return {
-    title,
-    description,
-    ...(ogImage ? { openGraph: { title, description, images: [{ url: ogImage }] } } : {}),
-  };
+  const [page, settings] = await Promise.all([getBlogPage(), getSiteSettings()]);
+  return buildPageMetadata({
+    seo: page.seo,
+    settings,
+    path: "/blog",
+    fallbackTitle: "Blog",
+    fallbackDescription:
+      "Essays, technical guides and field notes from Griha Roopam on construction, interiors and architecture.",
+  });
 }
 
 export default async function BlogPage() {
@@ -30,12 +30,22 @@ export default async function BlogPage() {
   ]);
 
   const categoriesCount = new Set(posts.map((p) => p.category)).size;
+  const jsonLd = buildPageJsonLd({
+    seo: page.seo,
+    settings,
+    path: "/blog",
+    title: page.seo?.seoTitle || page.seo?.metaTitle || "Blog",
+    description: page.seo?.seoDescription || page.seo?.metaDescription || page.intro,
+    image: hero.src,
+    defaultSchemaType: "WebPage",
+  });
 
   return (
     <>
+      <JsonLd data={jsonLd} />
       <PageHeader
         eyebrow={page.eyebrow}
-        title={page.title}
+        title={page.seo?.h1Heading || page.title}
         intro={page.intro}
         picture={hero}
         meta={[

@@ -5,8 +5,10 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
+import ConnectedSeoHead from "@/components/ConnectedSeoHead";
 import Preloader, { preloaderBootScript } from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
+import { combineKeywords, DEFAULT_OG_IMAGE, resolveAbsoluteUrl, SITE_URL } from "@/lib/seo";
 import { getSiteSettings } from "@/lib/strapi";
 import "./globals.css";
 
@@ -24,40 +26,48 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
-  const title = settings.seo?.metaTitle || `${settings.brandName} — ${settings.tagline}`;
-  const description = settings.seo?.metaDescription || settings.footerNote;
-  const ogImage = settings.seo?.ogImage || "/images/villa-dusk.jpg";
+  const title = settings.seo?.seoTitle || settings.seo?.metaTitle || `${settings.brandName} — ${settings.tagline}`;
+  const description = settings.seo?.seoDescription || settings.seo?.metaDescription || settings.footerNote;
+  const ogTitle = settings.seo?.ogTitle || title;
+  const ogDescription = settings.seo?.ogDescription || description;
+  const ogImage = resolveAbsoluteUrl(settings.seo?.ogImage || DEFAULT_OG_IMAGE);
+  const keywords = combineKeywords(settings.seo, [
+    "construction company Bangalore",
+    "interior design Bangalore",
+    "design and build",
+    "turnkey interiors Bengaluru",
+    "architects Bangalore",
+  ]);
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: title,
-      template: `%s — ${settings.brandName}`,
+      template: settings.titleTemplate || "%s | Griha Roopam",
     },
     description,
-    keywords: [
-      "construction company Bangalore",
-      "interior design Bangalore",
-      "design and build",
-      "turnkey interiors Bengaluru",
-      "architects Bangalore",
-    ],
+    keywords,
+    robots: {
+      index: !settings.seo?.noIndex,
+      follow: !settings.seo?.noFollow,
+    },
+    ...(settings.googleSiteVerification
+      ? { verification: { google: settings.googleSiteVerification } }
+      : {}),
     openGraph: {
-      title,
-      description,
-      url: siteUrl,
+      title: ogTitle,
+      description: ogDescription,
+      url: SITE_URL,
       siteName: settings.brandName,
-      type: "website",
+      type: settings.seo?.ogType || "website",
       images: [{ url: ogImage, width: 1800, height: 1200, alt: settings.brandName }],
     },
     twitter: {
-      card: "summary_large_image",
-      title,
-      description,
+      card: settings.seo?.twitterCard || "summary_large_image",
+      title: ogTitle,
+      description: ogDescription,
       images: [ogImage],
     },
   };
@@ -77,6 +87,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <Script id="gr-preloader-boot" strategy="beforeInteractive">
           {preloaderBootScript}
         </Script>
+        <ConnectedSeoHead settings={settings} />
         <Preloader />
         <CustomCursor />
         <SmoothScroll />
