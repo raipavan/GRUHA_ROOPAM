@@ -5,7 +5,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ScrollProgress from "@/components/ScrollProgress";
 import CustomCursor from "@/components/CustomCursor";
-import ConnectedSeoHead from "@/components/ConnectedSeoHead";
+import ConnectedSeoHead, { SeoHeadScripts } from "@/components/ConnectedSeoHead";
 import Preloader, { preloaderBootScript } from "@/components/Preloader";
 import SmoothScroll from "@/components/SmoothScroll";
 import { combineKeywords, DEFAULT_OG_IMAGE, resolveAbsoluteUrl, SITE_URL } from "@/lib/seo";
@@ -83,6 +83,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={`${fraunces.variable} ${manrope.variable}`} suppressHydrationWarning>
+      <head>
+        <SeoHeadScripts settings={settings} />
+      </head>
       <body className="grain bg-ivory text-chocolate">
         <Script id="gr-preloader-boot" strategy="beforeInteractive">
           {preloaderBootScript}
