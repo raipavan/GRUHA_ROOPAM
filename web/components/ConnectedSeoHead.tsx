@@ -1,4 +1,5 @@
 import Script from "next/script";
+import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import type { SiteSettings } from "@/lib/types";
 
@@ -21,8 +22,8 @@ export function JsonLd({
  * Strapi-configured analytics (GA4 `gtag.js` and Google Tag Manager).
  */
 export default function ConnectedSeoHead({ settings }: { settings: SiteSettings }) {
-  const ga4Id = settings.ga4MeasurementId?.trim() || "";
-  const gtmId = settings.gtmContainerId?.trim() || "";
+  const ga4Id = (settings.ga4MeasurementId || process.env.NEXT_PUBLIC_GA4_ID || "").trim();
+  const gtmId = (settings.gtmContainerId || process.env.NEXT_PUBLIC_GTM_ID || "").trim();
   const validGa4 = GA4_ID_RE.test(ga4Id);
   const validGtm = GTM_ID_RE.test(gtmId);
 
@@ -36,7 +37,7 @@ export default function ConnectedSeoHead({ settings }: { settings: SiteSettings 
             strategy="afterInteractive"
           />
           <Script id="gr-ga4-init" strategy="afterInteractive">
-            {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(ga4Id)});`}
+            {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', ${JSON.stringify(ga4Id)}, { send_page_view: false });`}
           </Script>
         </>
       ) : null}
@@ -56,6 +57,7 @@ export default function ConnectedSeoHead({ settings }: { settings: SiteSettings 
           </noscript>
         </>
       ) : null}
+      {validGtm || validGa4 ? <AnalyticsTracker hasGtm={validGtm} hasGa4={validGa4} /> : null}
     </>
   );
 }

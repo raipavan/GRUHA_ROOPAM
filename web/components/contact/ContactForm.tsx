@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
 import type { ContactPageContent } from "@/lib/types";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -13,6 +14,13 @@ const labelClass = "spec-label text-olive";
 
 export default function ContactForm({ copy }: { copy: ContactPageContent }) {
   const [status, setStatus] = useState<Status>("idle");
+  const startedRef = useRef(false);
+
+  const onFormFocus = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    trackEvent("form_start", { form_id: "contact_quote_form" });
+  };
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,6 +36,7 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
 
     if (!payload.name || !payload.email || !payload.message) {
       setStatus("error");
+      trackEvent("form_error", { form_id: "contact_quote_form", error_type: "validation" });
       return;
     }
 
@@ -51,13 +60,22 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
 
       if (!res.ok) {
         setStatus("error");
+        trackEvent("form_error", { form_id: "contact_quote_form", error_type: "submission" });
         return;
       }
 
+      trackEvent("generate_lead", {
+        form_id: "contact_quote_form",
+        project_type: String(payload.projectType ?? ""),
+        budget_range: String(payload.budget ?? ""),
+        source: "website",
+      });
+      startedRef.current = false;
       setStatus("sent");
       form.reset();
     } catch {
       setStatus("error");
+      trackEvent("form_error", { form_id: "contact_quote_form", error_type: "submission" });
     }
   };
 
@@ -81,7 +99,7 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-9">
+    <form onSubmit={onSubmit} onFocusCapture={onFormFocus} className="space-y-9">
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>
         <input id="website" name="website" tabIndex={-1} autoComplete="off" />
@@ -167,7 +185,12 @@ export default function ContactForm({ copy }: { copy: ContactPageContent }) {
       )}
 
       <div className="flex flex-wrap items-center gap-5 pt-2">
-        <button type="submit" disabled={status === "sending"} className="tap-44 inline-flex items-center gap-3 rounded-full bg-chocolate px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-gold hover:text-chocolate disabled:opacity-60">
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          data-track-skip="true"
+          className="tap-44 inline-flex items-center gap-3 rounded-full bg-chocolate px-8 py-4 text-[11px] font-bold uppercase tracking-[0.2em] text-ivory transition-colors hover:bg-gold hover:text-chocolate disabled:opacity-60"
+        >
           {status === "sending" ? "Sending…" : copy.submitLabel}
         </button>
         <p className="text-[10px] uppercase tracking-[0.16em] text-taupe">
