@@ -1,0 +1,13 @@
+name: griharoopam-web
+
+services:
+  web:
+    build:
+      context: ../../web
+      dockerfile: Dockerfile
+    container_name: griharoopam-web
+    restart: unless-stopped
+    mem_limit: 512m
+    env_file: .env
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3100"
